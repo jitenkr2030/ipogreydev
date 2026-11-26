@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Market Analytics — {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="bg-gradient-to-br from-ink-900 to-ink-700 text-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <h1 class="text-3xl font-bold">Market Analytics</h1>
+    <p class="text-gray-300 mt-1">Market overview, fundraising trends, sector performance &amp; research indicators.</p>
+    <div class="flex items-center gap-2 mt-4 text-xs">
+      <a href="/analytics/" class="px-3 py-1 bg-white/10 rounded">Overview</a>
+      <a href="/analytics/trends/" class="px-3 py-1 bg-white/10 rounded hover:bg-white/20">Trends</a>
+      <a href="/analytics/indicators/" class="px-3 py-1 bg-white/10 rounded hover:bg-white/20">Indicators</a>
+    </div>
+  </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+  <!-- KPI grid -->
+  <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+    <div class="stat"><div class="text-xs text-ink-500 mb-1">Total IPOs</div><div class="text-2xl font-bold">{{ stats.total_ipos }}</div></div>
+    <div class="stat"><div class="text-xs text-ink-500 mb-1">Mainboard</div><div class="text-2xl font-bold">{{ stats.mainboard }}</div></div>
+    <div class="stat"><div class="text-xs text-ink-500 mb-1">SME</div><div class="text-2xl font-bold text-purple-600">{{ stats.sme }}</div></div>
+    <div class="stat"><div class="text-xs text-ink-500 mb-1">Currently Open</div><div class="text-2xl font-bold text-brand-600">{{ stats.open }}</div></div>
+    <div class="stat"><div class="text-xs text-ink-500 mb-1">Upcoming</div><div class="text-2xl font-bold text-blue-600">{{ stats.upcoming }}</div></div>
+    <div class="stat"><div class="text-xs text-ink-500 mb-1">Listed</div><div class="text-2xl font-bold">{{ stats.listed }}</div></div>
+    <div class="stat"><div class="text-xs text-ink-500 mb-1">Total Funds Raised</div><div class="text-2xl font-bold">₹{{ stats.total_funds_cr|floatformat:0|intcomma }} Cr</div></div>
+    <div class="stat"><div class="text-xs text-ink-500 mb-1">Avg GMP</div><div class="text-2xl font-bold text-brand-600">₹{{ stats.avg_gmp|floatformat:0 }}</div></div>
+    <div class="stat"><div class="text-xs text-ink-500 mb-1">Avg Subscription</div><div class="text-2xl font-bold">{{ stats.avg_subscription|floatformat:2 }}x</div></div>
+    <div class="stat"><div class="text-xs text-ink-500 mb-1">Avg Listing Gain (MB)</div><div class="text-2xl font-bold {% if stats.avg_listing_gain_mainboard > 0 %}text-brand-600{% elif stats.avg_listing_gain_mainboard < 0 %}text-red-600{% endif %}">{{ stats.avg_listing_gain_mainboard|floatformat:2 }}%</div></div>
+  </div>
+
+  <div class="card p-5">
+    <h3 class="font-semibold mb-3">What is this?</h3>
+    <p class="text-sm text-ink-600 leading-relaxed">The IPOGrey Market Analytics engine aggregates IPO data across Mainboard &amp; SME segments.
+    Track fundraising trends, sector rotation, listing performance and demand indicators.
+    All research indicators are computed from observed market data — they are <strong>not investment recommendations</strong>.</p>
+  </div>
+
+</div>
+{% endblock %}

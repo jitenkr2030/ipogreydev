@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Notifications — {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="bg-white border-b border-gray-200">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-bold">Notifications</h1>
+      <p class="text-sm text-ink-500 mt-1">{{ unread|default:0 }} unread</p>
+    </div>
+    <a href="/notifications/all-read/" class="btn btn-outline text-sm">Mark all read</a>
+  </div>
+</div>
+
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+  <div class="card">
+    <div class="divide-y divide-gray-100">
+      {% for n in notifications %}
+      <div class="px-4 py-3 flex items-start gap-3 {% if not n.is_read %}bg-brand-50{% endif %}">
+        <span class="badge {% if n.type == 'ipo_open' %}badge-green{% elif n.type == 'ipo_close' %}badge-red{% elif n.type == 'gmp_change' %}badge-blue{% elif n.type == 'allotment' %}badge-yellow{% elif n.type == 'listing' %}badge-purple{% else %}badge-gray{% endif %} flex-shrink-0">{{ n.get_type_display }}</span>
+        <div class="flex-1 min-w-0">
+          <div class="text-sm font-medium">{{ n.title }}</div>
+          <div class="text-xs text-ink-500">{{ n.message }}</div>
+          <div class="text-xs text-ink-400 mt-1">{{ n.created_at|timesince }} ago{% if n.ipo %} · <a href="/ipos/{{ n.ipo.slug }}/" class="hover:text-brand-600">{{ n.ipo.name }}</a>{% endif %}</div>
+        </div>
+        {% if not n.is_read %}
+        <form method="post" action="/notifications/{{ n.id }}/read/">
+          {% csrf_token %}
+          <button class="text-xs text-brand-600 hover:underline">Mark read</button>
+        </form>
+        {% endif %}
+      </div>
+      {% empty %}
+      <div class="px-4 py-12 text-center text-ink-400">No notifications yet.</div>
+    {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

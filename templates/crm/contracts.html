@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Contracts — {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="bg-white border-b border-gray-200">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6"><h1 class="text-2xl font-bold">Enterprise Contracts</h1></div>
+</div>
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+  <div class="card overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead class="bg-gray-50 text-xs text-ink-500 uppercase">
+        <tr><th class="px-4 py-2 text-left">Contract #</th><th class="px-4 py-2 text-left">Customer</th><th class="px-4 py-2 text-right">Value</th><th class="px-4 py-2 text-left">Effective</th><th class="px-4 py-2 text-left">Ends</th></tr>
+      </thead>
+      <tbody class="divide-y divide-gray-100">
+        {% for c in contracts %}
+        <tr class="table-row">
+          <td class="px-4 py-2 font-mono">{{ c.contract_no }}</td>
+          <td class="px-4 py-2 font-medium">{{ c.customer_name }}</td>
+          <td class="px-4 py-2 text-right font-mono">₹{{ c.value|floatformat:0|intcomma }}</td>
+          <td class="px-4 py-2 text-xs">{{ c.effective_date|date:"j M Y" }}</td>
+          <td class="px-4 py-2 text-xs">{{ c.end_date|date:"j M Y"|default:"Open-ended" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="px-4 py-12 text-center text-ink-400">No contracts.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

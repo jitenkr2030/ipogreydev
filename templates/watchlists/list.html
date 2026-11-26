@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}My Watchlists — {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="bg-white border-b border-gray-200">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-bold">My Watchlists</h1>
+      <p class="text-sm text-ink-500 mt-1">Track IPOs you're interested in — GMP, subscription &amp; listing alerts.</p>
+    </div>
+    <form method="post" action="/watchlist/create/" class="flex items-end gap-2">
+      {% csrf_token %}
+      <input type="text" name="name" placeholder="Watchlist name" class="input text-sm w-48" required>
+      <button class="btn btn-primary text-sm">+ Create</button>
+    </form>
+  </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+  {% for wl in watchlists %}
+  <div class="card">
+    <div class="px-4 py-3 border-b border-gray-200 flex items-center justify-between">
+      <div>
+        <h3 class="font-semibold">{{ wl.name }} <span class="badge badge-gray ml-2">{{ wl.items.count }} IPOs</span></h3>
+        <p class="text-xs text-ink-500 mt-1">{{ wl.description }}</p>
+      </div>
+      {% if not wl.is_default %}
+      <form method="post" action="/watchlist/{{ wl.id }}/delete/" onsubmit="return confirm('Delete this watchlist?')">
+        {% csrf_token %}
+        <button class="text-xs text-red-600 hover:underline">Delete</button>
+      </form>
+      {% endif %}
+    </div>
+    {% if wl.items.all %}
+    <div class="divide-y divide-gray-100">
+      {% for item in wl.items.all %}
+      <div class="px-4 py-3 flex items-center justify-between">
+        <a href="/ipos/{{ item.ipo.slug }}/" class="flex-1">
+          <div class="text-sm font-medium hover:text-brand-600">{{ item.ipo.name }}</div>
+          <div class="text-xs text-ink-500">{{ item.ipo.get_status_display }} · {{ item.ipo.price_band_display }}
+            {% with gmp=item.ipo.latest_gmp %}
+              {% if gmp %} · GMP ₹{{ gmp.value|floatformat:0 }}{% endif %}
+            {% endwith %}
+          </div>
+          {% if item.notes %}<div class="text-xs text-ink-400 mt-1">{{ item.notes }}</div>{% endif %}
+        </a>
+        <form method="post" action="/watchlist/item/{{ item.id }}/remove/">
+          {% csrf_token %}
+          <button class="text-xs text-red-600 hover:underline">Remove</button>
+        </form>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="px-4 py-8 text-center text-sm text-ink-400">
+      <p>No IPOs in this watchlist yet.</p>
+      <a href="/ipos/" class="btn btn-outline text-xs mt-3">Browse IPOs →</a>
+    </div>
+    {% endif %}
+  </div>
+  {% empty %}
+  <div class="card p-12 text-center">
+    <p class="text-ink-500 mb-4">You don't have any watchlists yet.</p>
+    <form method="post" action="/watchlist/create/" class="flex items-end gap-2 justify-center">
+      {% csrf_token %}
+      <input type="text" name="name" placeholder="My IPO Watchlist" class="input text-sm w-64" required>
+      <button class="btn btn-primary text-sm">Create first watchlist</button>
+    </form>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

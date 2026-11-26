@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Ticket #{{ ticket.id }} — {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+  <a href="/crm/tickets/" class="text-xs text-brand-600 hover:underline">← All tickets</a>
+  <div class="mt-2 mb-6">
+    <h1 class="text-2xl font-bold">Ticket #{{ ticket.id }}: {{ ticket.subject }}</h1>
+    <div class="text-xs text-ink-500 mt-1">By {{ ticket.user.email }} · {{ ticket.created_at|date:"j M Y H:i" }}</div>
+    <div class="mt-2 flex gap-2">
+      <span class="badge {% if ticket.status == 'open' %}badge-green{% elif ticket.status == 'resolved' %}badge-blue{% else %}badge-gray{% endif %}">{{ ticket.get_status_display }}</span>
+      <span class="badge {% if ticket.priority == 'urgent' %}badge-red{% elif ticket.priority == 'high' %}badge-yellow{% else %}badge-gray{% endif %}">{{ ticket.get_priority_display }}</span>
+    </div>
+  </div>
+
+  <div class="card p-5 mb-4">
+    <div class="text-xs text-ink-500 mb-2">Original message</div>
+    <p class="text-sm whitespace-pre-wrap">{{ ticket.body }}</p>
+  </div>
+
+  {% for r in replies %}
+  <div class="card p-4 mb-3 {% if r.is_internal %}bg-yellow-50{% endif %}">
+    <div class="text-xs text-ink-500 mb-1">{{ r.author|default:"System" }} · {{ r.created_at|date:"j M Y H:i" }} {% if r.is_internal %}<span class="badge badge-yellow ml-2">Internal</span>{% endif %}</div>
+    <p class="text-sm whitespace-pre-wrap">{{ r.body }}</p>
+  </div>
+  {% endfor %}
+
+  <div class="card p-5">
+    <h3 class="font-semibold mb-3">Reply</h3>
+    <form method="post">
+      {% csrf_token %}
+      <textarea name="body" rows="4" class="input mb-3" placeholder="Type your reply..." required></textarea>
+      <div class="flex items-center justify-between">
+        <label class="text-xs flex items-center gap-2"><input type="checkbox" name="internal"> Mark as internal note</label>
+        <div class="flex items-center gap-3">
+          <label class="text-xs flex items-center gap-2"><input type="checkbox" name="resolve"> Mark resolved</label>
+          <button class="btn btn-primary text-sm">Post Reply</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

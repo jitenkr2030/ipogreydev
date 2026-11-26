@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}IPO Events List — {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="bg-white border-b border-gray-200">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <h1 class="text-2xl font-bold">IPO Events List</h1>
+    <p class="text-sm text-ink-500 mt-1">All upcoming &amp; recent IPO events in chronological order.</p>
+  </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+  <div class="card">
+    <div class="px-4 py-3 border-b border-gray-200 bg-brand-50"><h3 class="font-semibold text-brand-700">Currently Open</h3></div>
+    <div class="divide-y divide-gray-100">
+      {% for ipo in ongoing %}
+      <a href="/ipos/{{ ipo.slug }}/" class="block px-4 py-3 table-row">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-sm font-medium">{{ ipo.name }}</div>
+            <div class="text-xs text-ink-500">{{ ipo.price_band_display }} · Closes {{ ipo.close_date|date:"j M Y" }}</div>
+          </div>
+          <span class="badge badge-green">Open until {{ ipo.close_date|date:"j M" }}</span>
+        </div>
+      </a>
+      {% empty %}
+      <div class="px-4 py-6 text-center text-sm text-ink-400">No open IPOs.</div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="px-4 py-3 border-b border-gray-200"><h3 class="font-semibold">Upcoming IPOs (Next 30 Days)</h3></div>
+    <div class="divide-y divide-gray-100">
+      {% for ipo in upcoming %}
+      <a href="/ipos/{{ ipo.slug }}/" class="block px-4 py-3 table-row">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-sm font-medium">{{ ipo.name }}</div>
+            <div class="text-xs text-ink-500">{{ ipo.get_ipo_type_display }} · {{ ipo.price_band_display }}</div>
+          </div>
+          <div class="text-right">
+            <div class="text-xs text-ink-500">Opens</div>
+            <div class="font-semibold text-sm">{{ ipo.open_date|date:"j M Y" }}</div>
+          </div>
+        </div>
+      </a>
+      {% empty %}
+      <div class="px-4 py-6 text-center text-sm text-ink-400">No upcoming IPOs.</div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="px-4 py-3 border-b border-gray-200 bg-purple-50"><h3 class="font-semibold text-purple-700">Recent Listings</h3></div>
+    <div class="divide-y divide-gray-100">
+      {% for ipo in recent_listings %}
+      <a href="/ipos/{{ ipo.slug }}/" class="block px-4 py-3 table-row">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-sm font-medium">{{ ipo.name }}</div>
+            <div class="text-xs text-ink-500">Listed {{ ipo.listing_date|date:"j M Y" }} · Issue ₹{{ ipo.price_band_high|floatformat:0 }}</div>
+          </div>
+          <div class="text-right">
+            <div class="text-xs text-ink-500">Listing</div>
+            <div class="font-semibold text-sm">₹{{ ipo.listing_price|floatformat:0 }}</div>
+          </div>
+        </div>
+      </a>
+      {% empty %}
+      <div class="px-4 py-6 text-center text-sm text-ink-400">No recent listings.</div>
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}

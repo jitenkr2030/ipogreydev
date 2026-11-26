@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Lead Form — {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  <h1 class="text-2xl font-bold mb-6">New Lead</h1>
+  <div class="card p-6">
+    <form method="post">
+      {% csrf_token %}
+      <div class="grid grid-cols-2 gap-3 mb-3">
+        <div><label class="label">Name</label><input type="text" name="name" class="input" required></div>
+        <div><label class="label">Company</label><input type="text" name="company" class="input"></div>
+      </div>
+      <div class="grid grid-cols-2 gap-3 mb-3">
+        <div><label class="label">Email</label><input type="email" name="email" class="input" required></div>
+        <div><label class="label">Phone</label><input type="text" name="phone" class="input"></div>
+      </div>
+      <div class="grid grid-cols-2 gap-3 mb-3">
+        <div><label class="label">Designation</label><input type="text" name="designation" class="input"></div>
+        <div><label class="label">City</label><input type="text" name="city" class="input"></div>
+      </div>
+      <div class="grid grid-cols-2 gap-3 mb-3">
+        <div><label class="label">Source</label>
+          <select name="source" class="input">
+            <option value="website">Website</option>
+            <option value="demo">Demo Request</option>
+            <option value="api_signup">API Signup</option>
+            <option value="referral">Referral</option>
+            <option value="event">Event</option>
+            <option value="outbound">Outbound</option>
+          </select>
+        </div>
+        <div><label class="label">Stage</label>
+          <select name="stage" class="input">
+            <option value="new">New</option>
+            <option value="contacted">Contacted</option>
+            <option value="qualified">Qualified</option>
+            <option value="demo">Demo Scheduled</option>
+            <option value="proposal">Proposal Sent</option>
+            <option value="negotiation">Negotiation</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-3 mb-3">
+        <div><label class="label">Interest</label><input type="text" name="interest" class="input" placeholder="Business plan"></div>
+        <div><label class="label">Est. Value ₹</label><input type="number" name="est_value" class="input" value="0"></div>
+      </div>
+      <div class="mb-4"><label class="label">Notes</label><textarea name="notes" rows="3" class="input"></textarea></div>
+      <button class="btn btn-primary">Create Lead</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}IPOGrey — India's IPO Market Intelligence & Data API Infrastructure{% endblock %}
+
+{% block sidebar %}{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<div class="bg-gradient-to-br from-ink-900 via-ink-800 to-ink-700 text-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
+    <div class="grid md:grid-cols-2 gap-12 items-center">
+      <div>
+        <span class="inline-block px-3 py-1 bg-brand-600/20 text-brand-500 rounded-full text-xs font-semibold mb-4 border border-brand-600/30">
+          IPO DATA INFRASTRUCTURE FOR INDIA
+        </span>
+        <h1 class="text-4xl md:text-5xl font-bold leading-tight mb-4">
+          India's IPO Market<br/>
+          <span class="text-brand-500">Intelligence Platform</span>
+        </h1>
+        <p class="text-lg text-gray-300 mb-8 leading-relaxed">
+          Complete IPO database, Grey Market Premium tracking, subscription analytics,
+          listing performance, historical research and structured developer APIs —
+          covering both Mainboard and SME IPOs.
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <a href="/auth/register/" class="btn btn-primary px-6 py-3">Start Free — ₹0</a>
+          <a href="/developers/" class="btn px-6 py-3" style="background:rgba(255,255,255,0.1);color:white;border:1px solid white;">Browse APIs</a>
+          <a href="/api/docs/" class="btn px-6 py-3" style="background:rgba(255,255,255,0.1);color:white;border:1px solid white;">API Docs</a>
+        </div>
+        <div class="mt-8 flex items-center gap-6 text-xs text-gray-400">
+          <div class="flex items-center gap-2"><span class="w-2 h-2 bg-brand-500 rounded-full"></span> SEBI / BSE / NSE tracked</div>
+          <div class="flex items-center gap-2"><span class="w-2 h-2 bg-brand-500 rounded-full"></span> Verified provenance</div>
+          <div class="flex items-center gap-2"><span class="w-2 h-2 bg-brand-500 rounded-full"></span> White-label widgets</div>
+        </div>
+      </div>
+
+      <!-- Hero stats card -->
+      <div class="bg-ink-900/40 backdrop-blur rounded-xl p-6 border border-ink-700">
+        <div class="grid grid-cols-2 gap-4">
+          <div class="bg-white/5 rounded-lg p-4">
+            <div class="text-xs text-gray-400 mb-1">Total IPOs Tracked</div>
+            <div class="text-2xl font-bold">{{ stats.total_ipos|default:0|intcomma }}</div>
+          </div>
+          <div class="bg-white/5 rounded-lg p-4">
+            <div class="text-xs text-gray-400 mb-1">Open Right Now</div>
+            <div class="text-2xl font-bold text-brand-500">{{ stats.open_ipos|default:0 }}</div>
+          </div>
+          <div class="bg-white/5 rounded-lg p-4">
+            <div class="text-xs text-gray-400 mb-1">Upcoming</div>
+            <div class="text-2xl font-bold">{{ stats.upcoming_ipos|default:0 }}</div>
+          </div>
+          <div class="bg-white/5 rounded-lg p-4">
+            <div class="text-xs text-gray-400 mb-1">Recently Listed</div>
+            <div class="text-2xl font-bold">{{ stats.listed_ipos|default:0 }}</div>
+          </div>
+        </div>
+        {% if latest_gmps %}
+        <div class="mt-4">
+          <div class="text-xs text-gray-400 mb-2 flex items-center justify-between">
+            <span>Latest GMP Movements</span>
+            <a href="/gmp/" class="text-brand-500 hover:underline">View all →</a>
+          </div>
+          <div class="space-y-1.5">
+            {% for gmp in latest_gmps %}
+            <a href="/ipos/{{ gmp.ipo.slug }}/" class="flex items-center justify-between bg-white/5 hover:bg-white/10 rounded px-3 py-2 text-sm transition">
+              <span class="truncate text-gray-200">{{ gmp.ipo.name }}</span>
+              <span class="font-mono {% if gmp.value > 0 %}text-brand-500{% else %}text-red-400{% endif %}">₹{{ gmp.value|floatformat:0 }}</span>
+            </a>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Three pillars -->
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+  <div class="text-center mb-12">
+    <h2 class="text-3xl font-bold mb-3">Three Platform Components</h2>
+    <p class="text-ink-500 max-w-2xl mx-auto">A comprehensive IPO data, grey market intelligence, analytics and developer API platform for India's Mainboard and SME IPO markets.</p>
+  </div>
+
+  <div class="grid md:grid-cols-3 gap-6">
+    <div class="card p-6">
+      <div class="w-12 h-12 bg-brand-100 text-brand-600 rounded-lg flex items-center justify-center mb-4">
+        {% include "icons.html" with name='trending-up' %}
+      </div>
+      <h3 class="text-lg font-semibold mb-2">IPO Intelligence Platform</h3>
+      <p class="text-sm text-ink-500 mb-4">IPO information, GMP, Kostak, Subject to Sauda, SME IPOs, subscription, allotment, listing and market analytics.</p>
+      <ul class="text-xs space-y-1 text-ink-600">
+        <li>• Mainboard &amp; SME IPO database</li>
+        <li>• Grey market premium tracker</li>
+        <li>• Subscription &amp; listing analytics</li>
+        <li>• Historical research database</li>
+      </ul>
+      <a href="/ipos/" class="text-brand-600 text-sm font-medium mt-4 inline-block hover:underline">Explore →</a>
+    </div>
+
+    <div class="card p-6">
+      <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-4">
+        {% include "icons.html" with name='code' %}
+      </div>
+      <h3 class="text-lg font-semibold mb-2">Developer API Platform</h3>
+      <p class="text-sm text-ink-500 mb-4">Structured IPO data APIs, historical datasets, JWT + API key auth, rate limiting, webhooks and Swagger docs.</p>
+      <ul class="text-xs space-y-1 text-ink-600">
+        <li>• RESTful JSON endpoints</li>
+        <li>• API key management</li>
+        <li>• Rate limiting &amp; quotas</li>
+        <li>• Webhooks &amp; sandbox</li>
+      </ul>
+      <a href="/developers/" class="text-brand-600 text-sm font-medium mt-4 inline-block hover:underline">Get API access →</a>
+    </div>
+
+    <div class="card p-6">
+      <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
+        {% include "icons.html" with name='building' %}
+      </div>
+      <h3 class="text-lg font-semibold mb-2">Enterprise Data Platform</h3>
+      <p class="text-sm text-ink-500 mb-4">White-label dashboards, custom data feeds, B2B subscriptions, dedicated licensing and integration support.</p>
+      <ul class="text-xs space-y-1 text-ink-600">
+        <li>• Dedicated data feeds</li>
+        <li>• White-label widgets</li>
+        <li>• Custom API limits</li>
+        <li>• SLA &amp; data licensing</li>
+      </ul>
+      <a href="/crm/" class="text-brand-600 text-sm font-medium mt-4 inline-block hover:underline">Talk to sales →</a>
+    </div>
+  </div>
+</div>
+
+<!-- Stats banner -->
+<div class="bg-brand-700 text-white py-12">
+  <div class="max-w-7xl mx-auto px-4 grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+    <div>
+      <div class="text-3xl font-bold mb-1">{{ stats.total_ipos|default:0|intcomma }}+</div>
+      <div class="text-sm text-brand-100">IPOs in Database</div>
+    </div>
+    <div>
+      <div class="text-3xl font-bold mb-1">20+</div>
+      <div class="text-sm text-brand-100">REST API Endpoints</div>
+    </div>
+    <div>
+      <div class="text-3xl font-bold mb-1">5</div>
+      <div class="text-sm text-brand-100">Subscription Plans</div>
+    </div>
+    <div>
+      <div class="text-3xl font-bold mb-1">10+</div>
+      <div class="text-sm text-brand-100">Widget Types</div>
+    </div>
+  </div>
+</div>
+
+<!-- Quick links -->
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+  <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <a href="/gmp/" class="card p-6 hover:shadow-md transition group">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-10 h-10 bg-brand-100 text-brand-600 rounded-lg flex items-center justify-center group-hover:bg-brand-600 group-hover:text-white transition">
+          {% include "icons.html" with name='trending-up' %}
+        </div>
+        <h3 class="font-semibold">GMP Tracker</h3>
+      </div>
+      <p class="text-sm text-ink-500">Live Grey Market Premium, Kostak rates and Subject to Sauda for all open &amp; upcoming IPOs.</p>
+    </a>
+    <a href="/calendar/" class="card p-6 hover:shadow-md transition group">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-10 h-10 bg-purple-100 text-purple-600 rounded-lg flex items-center justify-center group-hover:bg-purple-600 group-hover:text-white transition">
+          {% include "icons.html" with name='calendar' %}
+        </div>
+        <h3 class="font-semibold">IPO Calendar</h3>
+      </div>
+      <p class="text-sm text-ink-500">Monthly view of IPO opens, closes, allotments, refunds, demat credits and listing dates.</p>
+    </a>
+    <a href="/analytics/" class="card p-6 hover:shadow-md transition group">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-10 h-10 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition">
+          {% include "icons.html" with name='chart' %}
+        </div>
+        <h3 class="font-semibold">Market Analytics</h3>
+      </div>
+      <p class="text-sm text-ink-500">Market overview, fundraising trends, sector performance and GMP momentum research indicators.</p>
+    </a>
+    <a href="/historical/" class="card p-6 hover:shadow-md transition group">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-10 h-10 bg-yellow-100 text-yellow-600 rounded-lg flex items-center justify-center group-hover:bg-yellow-600 group-hover:text-white transition">
+          {% include "icons.html" with name='archive' %}
+        </div>
+        <h3 class="font-semibold">Historical Database</h3>
+      </div>
+      <p class="text-sm text-ink-500">Past IPO records, GMP history, subscription numbers, listing gains &amp; comparative analytics.</p>
+    </a>
+    <a href="/api/docs/" class="card p-6 hover:shadow-md transition group">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-10 h-10 bg-red-100 text-red-600 rounded-lg flex items-center justify-center group-hover:bg-red-600 group-hover:text-white transition">
+          {% include "icons.html" with name='code' %}
+        </div>
+        <h3 class="font-semibold">Developer APIs</h3>
+      </div>
+      <p class="text-sm text-ink-500">20+ REST endpoints for IPOs, GMP, subscriptions, listings, calendar, analytics — with Swagger docs.</p>
+    </a>
+    <a href="/billing/plans/" class="card p-6 hover:shadow-md transition group">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-10 h-10 bg-green-100 text-green-600 rounded-lg flex items-center justify-center group-hover:bg-green-600 group-hover:text-white transition">
+          {% include "icons.html" with name='tag' %}
+        </div>
+        <h3 class="font-semibold">Pricing &amp; Plans</h3>
+      </div>
+      <p class="text-sm text-ink-500">Free, Developer, Startup, Business and Enterprise plans — starting ₹0 per month.</p>
+    </a>
+  </div>
+</div>
+
+<!-- Disclaimer -->
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+  <div class="disclaimer">
+    <strong>Disclaimer:</strong> Grey Market Premium (GMP), Kostak rates and Subject to Sauda are
+    unofficial, indicative quotations collected from market sources. They are NOT exchange-published
+    prices or guaranteed listing-price indicators. All research indicators are for educational purposes
+    only and do not constitute investment advice. Please consult a SEBI-registered advisor before investing.
+  </div>
+</div>
+{% endblock %}

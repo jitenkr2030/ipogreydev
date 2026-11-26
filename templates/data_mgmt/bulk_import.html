@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Bulk Import — {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="bg-white border-b border-gray-200">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <h1 class="text-2xl font-bold">Bulk Data Import</h1>
+    <p class="text-sm text-ink-500 mt-1">Upload CSV files to import GMP records or IPO master data.</p>
+  </div>
+</div>
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+  <div class="grid md:grid-cols-2 gap-4">
+    <a href="/data/bulk-import/gmp/" class="card p-6 hover:shadow-md transition">
+      <h3 class="font-semibold mb-2">Import GMP Records</h3>
+      <p class="text-xs text-ink-500 mb-3">Bulk upload GMP observations for multiple IPOs.</p>
+      <div class="text-xs bg-gray-100 p-2 rounded font-mono">
+        Columns: ipo_slug, value, observed_at, source_name
+      </div>
+    </a>
+    <a href="/data/bulk-import/ipo/" class="card p-6 hover:shadow-md transition">
+      <h3 class="font-semibold mb-2">Import IPO Records</h3>
+      <p class="text-xs text-ink-500 mb-3">Bulk upload IPO master records.</p>
+      <div class="text-xs bg-gray-100 p-2 rounded font-mono">
+        Columns: name, company_name, ipo_type, price_band_low, price_band_high, lot_size, open_date, close_date
+      </div>
+    </a>
+  </div>
+  <div class="card p-5">
+    <h3 class="font-semibold mb-2">Notes</h3>
+    <ul class="text-sm text-ink-600 space-y-2">
+      <li>• CSV files must use UTF-8 encoding (with BOM for Excel).</li>
+      <li>• Existing records are updated (matched by IPO slug + observed_at, or by name).</li>
+      <li>• All imported records start as <code>unverified</code> — review in validation queue.</li>
+      <li>• Date format: ISO 8601 (YYYY-MM-DD or YYYY-MM-DDTHH:MM:SS).</li>
+      <li>• Errors are reported row-by-row; valid rows still import.</li>
+    </ul>
+  </div>
+</div>
+{% endblock %}

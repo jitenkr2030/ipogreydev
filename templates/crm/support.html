@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Support Tickets — {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="bg-white border-b border-gray-200">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex items-center justify-between">
+    <h1 class="text-2xl font-bold">Support Tickets</h1>
+    <a href="/crm/tickets/new/" class="btn btn-primary text-sm">+ New Ticket</a>
+  </div>
+</div>
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+  <div class="flex items-center gap-2 mb-4">
+    <a href="/crm/tickets/" class="badge {% if not status %}badge-blue{% else %}badge-gray{% endif %}">All</a>
+    {% for s, label in statuses %}
+      <a href="?status={{ s }}" class="badge {% if status == s %}badge-blue{% else %}badge-gray{% endif %}">{{ label }}</a>
+    {% endfor %}
+  </div>
+  <div class="card overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead class="bg-gray-50 text-xs text-ink-500 uppercase">
+        <tr>
+          <th class="px-4 py-2 text-left">#</th>
+          <th class="px-4 py-2 text-left">Subject</th>
+          <th class="px-4 py-2 text-left">User</th>
+          <th class="px-4 py-2 text-left">Status</th>
+          <th class="px-4 py-2 text-left">Priority</th>
+          <th class="px-4 py-2 text-left">Created</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-100">
+        {% for t in tickets %}
+        <tr class="table-row">
+          <td class="px-4 py-2 font-mono">{{ t.id }}</td>
+          <td class="px-4 py-2"><a href="/crm/tickets/{{ t.id }}/" class="font-medium hover:text-brand-600">{{ t.subject }}</a></td>
+          <td class="px-4 py-2 text-xs">{{ t.user.email }}</td>
+          <td class="px-4 py-2"><span class="badge {% if t.status == 'open' %}badge-green{% elif t.status == 'resolved' %}badge-blue{% elif t.status == 'closed' %}badge-gray{% else %}badge-yellow{% endif %}">{{ t.get_status_display }}</span></td>
+          <td class="px-4 py-2"><span class="badge {% if t.priority == 'urgent' %}badge-red{% elif t.priority == 'high' %}badge-yellow{% else %}badge-gray{% endif %}">{{ t.get_priority_display }}</span></td>
+          <td class="px-4 py-2 text-xs">{{ t.created_at|date:"j M Y" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="px-4 py-12 text-center text-ink-400">No tickets.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

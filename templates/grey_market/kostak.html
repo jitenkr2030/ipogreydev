@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Kostak Rates — {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="bg-gradient-to-br from-blue-700 to-blue-900 text-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <h1 class="text-3xl font-bold">Kostak Rate Tracker</h1>
+    <p class="text-blue-100 mt-1">Per-application rates at which IPO applications are traded in the grey market.</p>
+    <form method="get" class="mt-4">
+      <input type="text" name="q" value="{{ q|default:'' }}" placeholder="Search IPO..." class="px-3 py-2 rounded text-ink-900 text-sm max-w-md">
+    </form>
+  </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4">
+  <div class="disclaimer">
+    <strong>Disclaimer:</strong> Kostak rates are unofficial, indicative grey market quotations —
+    NOT exchange-published prices or guaranteed indicators.
+  </div>
+
+  <div class="card overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead class="bg-gray-50 text-xs text-ink-500 uppercase">
+        <tr>
+          <th class="px-4 py-3 text-left">IPO</th>
+          <th class="px-4 py-3 text-right">Lot Size</th>
+          <th class="px-4 py-3 text-right">Price Band</th>
+          <th class="px-4 py-3 text-right">Latest Kostak</th>
+          <th class="px-4 py-3 text-right">Previous</th>
+          <th class="px-4 py-3 text-right">Change</th>
+          <th class="px-4 py-3 text-left">Observed</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-100">
+        {% for r in rows %}
+        <tr class="table-row">
+          <td class="px-4 py-3"><a href="/ipos/{{ r.ipo.slug }}/" class="font-medium hover:text-brand-600">{{ r.ipo.name }}</a></td>
+          <td class="px-4 py-3 text-right">{{ r.ipo.lot_size }}</td>
+          <td class="px-4 py-3 text-right font-mono">{{ r.ipo.price_band_display }}</td>
+          <td class="px-4 py-3 text-right font-mono font-bold">₹{{ r.kostak.value|floatformat:0 }}</td>
+          <td class="px-4 py-3 text-right font-mono text-ink-500">₹{{ r.previous|floatformat:0|default:"—" }}</td>
+          <td class="px-4 py-3 text-right font-mono {% if r.change > 0 %}text-brand-600{% elif r.change < 0 %}text-red-600{% endif %}">{% if r.change > 0 %}+{% endif %}₹{{ r.change|floatformat:0 }}</td>
+          <td class="px-4 py-3 text-xs">{{ r.kostak.observed_at|timesince }} ago</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="px-4 py-12 text-center text-ink-400">No Kostak data available.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

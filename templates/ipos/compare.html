@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}IPO Comparison — {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="bg-gradient-to-br from-ink-900 to-ink-700 text-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <h1 class="text-3xl font-bold">IPO Comparison</h1>
+    <p class="text-gray-300 mt-1">Compare up to 4 IPOs side-by-side on price, subscription, GMP, listing performance.</p>
+  </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+  <!-- Picker -->
+  <div class="card p-5">
+    <form method="get" class="flex flex-wrap items-end gap-3">
+      <div class="flex-1 min-w-[400px]">
+        <label class="label">Select IPOs to compare (2-4)</label>
+        <select name="ipo" multiple class="input" size="8" required>
+          {% for ipo in all_ipos %}
+            <option value="{{ ipo.slug }}" {% if ipo.slug in selected_slugs %}selected{% endif %}>{{ ipo.name }} ({{ ipo.get_ipo_type_display }} — {{ ipo.get_status_display }})</option>
+          {% endfor %}
+        </select>
+        <p class="text-xs text-ink-400 mt-1">Hold Ctrl/Cmd to multi-select.</p>
+      </div>
+      <button class="btn btn-primary">Compare</button>
+    </form>
+  </div>
+
+  <!-- Comparison table -->
+  {% if selected_ipos %}
+  <div class="card overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead class="bg-gray-50">
+        <tr>
+          <th class="px-4 py-3 text-left text-xs text-ink-500 uppercase">Attribute</th>
+          {% for ipo in selected_ipos %}
+          <th class="px-4 py-3 text-left">
+            <a href="/ipos/{{ ipo.slug }}/" class="font-semibold hover:text-brand-600">{{ ipo.name }}</a>
+            <div class="text-xs text-ink-500 font-normal mt-0.5">{{ ipo.company.name|default:ipo.sector }}</div>
+          </th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-100">
+        {% for label, key, values in rows %}
+        <tr class="table-row">
+          <td class="px-4 py-3 text-xs font-medium text-ink-500 uppercase">{{ label }}</td>
+          {% for val in values %}
+          <td class="px-4 py-3 font-mono text-sm">{{ val|safe }}</td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="card p-12 text-center text-ink-400">
+    <p>Select at least 2 IPOs above to compare.</p>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

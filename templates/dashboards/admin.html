@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Admin Dashboard — {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="bg-ink-900 text-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-bold">Platform Administration</h1>
+      <p class="text-sm text-gray-400 mt-1">Super admin &amp; data operations overview.</p>
+    </div>
+    <a href="/admin/" class="btn btn-primary">Django Admin →</a>
+  </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+  <!-- KPI Grid -->
+  <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+    <div class="stat">
+      <div class="text-xs text-ink-500 mb-1">Users</div>
+      <div class="text-2xl font-bold">{{ stats.users|intcomma }}</div>
+    </div>
+    <div class="stat">
+      <div class="text-xs text-ink-500 mb-1">IPOs in DB</div>
+      <div class="text-2xl font-bold">{{ stats.ipos }}</div>
+    </div>
+    <div class="stat">
+      <div class="text-xs text-ink-500 mb-1">Leads</div>
+      <div class="text-2xl font-bold text-purple-600">{{ stats.leads }}</div>
+    </div>
+    <div class="stat">
+      <div class="text-xs text-ink-500 mb-1">Open Deals</div>
+      <div class="text-2xl font-bold text-brand-600">{{ stats.open_deals }}</div>
+    </div>
+    <div class="stat">
+      <div class="text-xs text-ink-500 mb-1">Active Subs</div>
+      <div class="text-2xl font-bold">{{ stats.subscriptions }}</div>
+    </div>
+  </div>
+
+  <!-- Audit log + recent users -->
+  <div class="grid md:grid-cols-2 gap-6">
+    <div class="card">
+      <div class="px-4 py-3 border-b border-gray-200">
+        <h3 class="font-semibold">Recent Activity (Audit Log)</h3>
+      </div>
+      <div class="divide-y divide-gray-100">
+        {% for log in recent_audit %}
+        <div class="px-4 py-2 flex items-center justify-between text-sm">
+          <div>
+            <div class="font-medium">{{ log.summary|slice:":80" }}{% if log.summary|length > 80 %}…{% endif %}</div>
+            <div class="text-xs text-ink-500">{{ log.actor|default:"—" }} · {{ log.created_at|timesince }} ago</div>
+          </div>
+          <span class="badge {% if log.action == 'api_call' %}badge-blue{% elif log.action == 'data_approve' %}badge-green{% elif log.action == 'delete' %}badge-red{% else %}badge-gray{% endif %}">{{ log.get_action_display }}</span>
+        </div>
+        {% empty %}
+        <div class="px-4 py-6 text-center text-sm text-ink-400">No activity yet.</div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="px-4 py-3 border-b border-gray-200">
+        <h3 class="font-semibold">Recent Signups</h3>
+      </div>
+      <div class="divide-y divide-gray-100">
+        {% for u in recent_users %}
+        <div class="px-4 py-2 flex items-center justify-between text-sm">
+          <div>
+            <div class="font-medium">{{ u.display_name }}</div>
+            <div class="text-xs text-ink-500">{{ u.email }} · {{ u.get_role_display }}</div>
+          </div>
+          <div class="text-xs text-ink-500">{{ u.date_joined|timesince }} ago</div>
+        </div>
+        {% empty %}
+        <div class="px-4 py-6 text-center text-sm text-ink-400">No users yet.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin actions -->
+  <div class="grid md:grid-cols-3 gap-4">
+    <a href="/data/" class="card p-4 hover:shadow-md transition">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center">{% include "icons.html" with name='archive' %}</div>
+        <div>
+          <div class="font-semibold">Data Ops Dashboard</div>
+          <div class="text-xs text-ink-500">Validation queue, sources</div>
+        </div>
+      </div>
+    </a>
+    <a href="/crm/leads/" class="card p-4 hover:shadow-md transition">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 bg-purple-100 text-purple-600 rounded-lg flex items-center justify-center">{% include "icons.html" with name='users' %}</div>
+        <div>
+          <div class="font-semibold">CRM &amp; Sales Pipeline</div>
+          <div class="text-xs text-ink-500">Leads, deals, tickets</div>
+        </div>
+      </div>
+    </a>
+    <a href="/analytics/" class="card p-4 hover:shadow-md transition">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 bg-brand-100 text-brand-600 rounded-lg flex items-center justify-center">{% include "icons.html" with name='chart' %}</div>
+        <div>
+          <div class="font-semibold">Market Analytics</div>
+          <div class="text-xs text-ink-500">Market trends &amp; indicators</div>
+        </div>
+      </div>
+    </a>
+  </div>
+
+</div>
+{% endblock %}

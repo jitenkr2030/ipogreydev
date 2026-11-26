@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Enterprise &amp; CRM — {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="bg-gradient-to-br from-ink-900 to-ink-700 text-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <h1 class="text-3xl font-bold">Enterprise Solutions &amp; CRM</h1>
+    <p class="text-gray-300 mt-1">B2B customer management, sales pipeline &amp; support.</p>
+    <div class="flex flex-wrap gap-2 mt-4 text-xs">
+      <a href="/crm/leads/" class="px-3 py-1 bg-white/10 rounded hover:bg-white/20">Leads</a>
+      <a href="/crm/deals/" class="px-3 py-1 bg-white/10 rounded hover:bg-white/20">Deals</a>
+      <a href="/crm/tickets/" class="px-3 py-1 bg-white/10 rounded hover:bg-white/20">Support</a>
+      <a href="/crm/contracts/" class="px-3 py-1 bg-white/10 rounded hover:bg-white/20">Contracts</a>
+      <a href="/crm/tickets/new/" class="px-3 py-1 bg-brand-600 rounded">+ New Ticket</a>
+    </div>
+  </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+  <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+    <div class="stat"><div class="text-xs text-ink-500 mb-1">Total Leads</div><div class="text-2xl font-bold">{{ stats.leads }}</div></div>
+    <div class="stat"><div class="text-xs text-ink-500 mb-1">Open Deals</div><div class="text-2xl font-bold text-brand-600">{{ stats.open_deals }}</div></div>
+    <div class="stat"><div class="text-xs text-ink-500 mb-1">Pipeline Value</div><div class="text-2xl font-bold">₹{{ stats.pipeline_value|floatformat:0|intcomma }}</div></div>
+    <div class="stat"><div class="text-xs text-ink-500 mb-1">Won (Closed)</div><div class="text-2xl font-bold text-brand-600">₹{{ stats.won_value|floatformat:0|intcomma }}</div></div>
+    <div class="stat"><div class="text-xs text-ink-500 mb-1">Open Tickets</div><div class="text-2xl font-bold text-red-600">{{ stats.open_tickets }}</div></div>
+  </div>
+
+  <div class="grid md:grid-cols-3 gap-4">
+    <a href="/crm/leads/" class="card p-4 hover:shadow-md transition">
+      <div class="flex items-center gap-3"><div class="w-10 h-10 bg-purple-100 text-purple-600 rounded-lg flex items-center justify-center">{% include "icons.html" with name='users' %}</div><div><div class="font-semibold">Leads Pipeline</div><div class="text-xs text-ink-500">{{ stats.leads }} leads</div></div></div>
+    </a>
+    <a href="/crm/tickets/" class="card p-4 hover:shadow-md transition">
+      <div class="flex items-center gap-3"><div class="w-10 h-10 bg-yellow-100 text-yellow-600 rounded-lg flex items-center justify-center">{% include "icons.html" with name='check' %}</div><div><div class="font-semibold">Support Tickets</div><div class="text-xs text-ink-500">{{ stats.open_tickets }} open</div></div></div>
+    </a>
+    <a href="/crm/contracts/" class="card p-4 hover:shadow-md transition">
+      <div class="flex items-center gap-3"><div class="w-10 h-10 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center">{% include "icons.html" with name='briefcase' %}</div><div><div class="font-semibold">Enterprise Contracts</div><div class="text-xs text-ink-500">{{ stats.contracts }} active</div></div></div>
+    </a>
+  </div>
+
+  <div class="grid md:grid-cols-2 gap-6">
+    <div class="card">
+      <div class="px-4 py-3 border-b border-gray-200"><h3 class="font-semibold">Recent Leads</h3></div>
+      <div class="divide-y divide-gray-100">
+        {% for lead in leads %}
+        <a href="/crm/leads/" class="block px-4 py-3 table-row">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-sm font-medium">{{ lead.name }}</div>
+              <div class="text-xs text-ink-500">{{ lead.company|default:lead.email }}</div>
+            </div>
+            <span class="badge {% if lead.stage == 'won' %}badge-green{% elif lead.stage == 'lost' %}badge-red{% else %}badge-yellow{% endif %}">{{ lead.get_stage_display }}</span>
+          </div>
+        </a>
+        {% empty %}<div class="px-4 py-6 text-center text-sm text-ink-400">No leads.</div>{% endfor %}
+      </div>
+    </div>
+    <div class="card">
+      <div class="px-4 py-3 border-b border-gray-200"><h3 class="font-semibold">Open Support Tickets</h3></div>
+      <div class="divide-y divide-gray-100">
+        {% for t in tickets %}
+        <a href="/crm/tickets/{{ t.id }}/" class="block px-4 py-3 table-row">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-sm font-medium">#{{ t.id }} {{ t.subject }}</div>
+              <div class="text-xs text-ink-500">{{ t.user.email }} · {{ t.created_at|timesince }} ago</div>
+            </div>
+            <span class="badge {% if t.priority == 'urgent' %}badge-red{% elif t.priority == 'high' %}badge-yellow{% else %}badge-gray{% endif %}">{{ t.get_priority_display }}</span>
+          </div>
+        </a>
+        {% empty %}<div class="px-4 py-6 text-center text-sm text-ink-400">No open tickets.</div>{% endfor %}
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

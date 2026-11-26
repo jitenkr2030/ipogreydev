@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}GMP Tracker — {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="bg-gradient-to-br from-brand-700 to-brand-900 text-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <h1 class="text-3xl font-bold">Grey Market Premium Tracker</h1>
+    <p class="text-brand-100 mt-1">Latest GMP, opening, high, low &amp; indicative listing price for all tracked IPOs.</p>
+    <form method="get" class="mt-4 flex flex-wrap gap-2 items-center">
+      <input type="text" name="q" value="{{ q|default:'' }}" placeholder="Search IPO..." class="px-3 py-2 rounded text-ink-900 text-sm flex-1 max-w-xs">
+      <select name="ipo_type" class="px-3 py-2 rounded text-ink-900 text-sm">
+        <option value="">All Types</option>
+        <option value="mainboard" {% if ipo_type == 'mainboard' %}selected{% endif %}>Mainboard</option>
+        <option value="sme" {% if ipo_type == 'sme' %}selected{% endif %}>SME</option>
+      </select>
+      <button class="bg-white text-brand-700 px-4 py-2 rounded text-sm font-medium">Filter</button>
+    </form>
+  </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4">
+
+  {% if disclaimer %}
+  <div class="disclaimer">
+    <strong>Disclaimer:</strong> GMP values are unofficial, indicative quotations
+    from grey market sources — NOT exchange-published prices or guaranteed listing-price indicators.
+    For research only; not investment advice.
+  </div>
+  {% endif %}
+
+  <div class="card overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead class="bg-gray-50 text-xs text-ink-500 uppercase">
+        <tr>
+          <th class="px-4 py-3 text-left">IPO</th>
+          <th class="px-4 py-3 text-left">Type</th>
+          <th class="px-4 py-3 text-right">Price Band</th>
+          <th class="px-4 py-3 text-right">Latest GMP</th>
+          <th class="px-4 py-3 text-right">GMP %</th>
+          <th class="px-4 py-3 text-right">Opening</th>
+          <th class="px-4 py-3 text-right">High</th>
+          <th class="px-4 py-3 text-right">Low</th>
+          <th class="px-4 py-3 text-right">Change</th>
+          <th class="px-4 py-3 text-right">Indicative</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-100">
+        {% for r in rows %}
+        <tr class="table-row">
+          <td class="px-4 py-3">
+            <a href="/ipos/{{ r.ipo.slug }}/" class="font-medium hover:text-brand-600">{{ r.ipo.name }}</a>
+            <div class="text-xs text-ink-500">{{ r.ipo.company.name|default:"" }}</div>
+          </td>
+          <td class="px-4 py-3"><span class="badge {% if r.ipo.ipo_type == 'sme' %}badge-purple{% else %}badge-blue{% endif %}">{{ r.ipo.get_ipo_type_display }}</span></td>
+          <td class="px-4 py-3 text-right font-mono">{{ r.ipo.price_band_display }}</td>
+          <td class="px-4 py-3 text-right font-mono font-bold {% if r.gmp.value > 0 %}text-brand-600{% elif r.gmp.value < 0 %}text-red-600{% endif %}">₹{{ r.gmp.value|floatformat:0 }}</td>
+          <td class="px-4 py-3 text-right font-mono">{{ r.gmp_pct }}%</td>
+          <td class="px-4 py-3 text-right font-mono">₹{{ r.opening|floatformat:0|default:"—" }}</td>
+          <td class="px-4 py-3 text-right font-mono text-brand-600">₹{{ r.highest|floatformat:0 }}</td>
+          <td class="px-4 py-3 text-right font-mono text-red-600">₹{{ r.lowest|floatformat:0 }}</td>
+          <td class="px-4 py-3 text-right font-mono {% if r.change > 0 %}text-brand-600{% elif r.change < 0 %}text-red-600{% endif %}">
+            {% if r.change > 0 %}+{% endif %}₹{{ r.change|floatformat:0 }}
+          </td>
+          <td class="px-4 py-3 text-right font-mono text-brand-700 font-semibold">₹{{ r.indicative_price|floatformat:0|default:"—" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="10" class="px-4 py-12 text-center text-ink-400">No GMP data available yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

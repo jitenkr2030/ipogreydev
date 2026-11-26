@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+{% block title %}Developer Portal — {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="bg-gradient-to-br from-ink-900 to-ink-700 text-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <h1 class="text-3xl font-bold">Developer Portal</h1>
+    <p class="text-gray-300 mt-1">API keys, usage logs, webhooks, white-label widgets &amp; documentation.</p>
+    <div class="mt-4 flex flex-wrap gap-2 text-xs">
+      <a href="/api/docs/" class="px-3 py-1 bg-white/10 rounded hover:bg-white/20">API Docs ↗</a>
+      <a href="/api/v1/ipos/" class="px-3 py-1 bg-white/10 rounded hover:bg-white/20">Browsable API ↗</a>
+    </div>
+  </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+  <!-- KPI -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+    <div class="stat"><div class="text-xs text-ink-500 mb-1">API Keys</div><div class="text-2xl font-bold">{{ stats.total_keys }}</div><div class="text-xs text-brand-600 mt-1">{{ stats.active_keys }} active</div></div>
+    <div class="stat"><div class="text-xs text-ink-500 mb-1">Calls Today</div><div class="text-2xl font-bold">{{ stats.calls_today }}</div></div>
+    <div class="stat"><div class="text-xs text-ink-500 mb-1">Calls (30d)</div><div class="text-2xl font-bold">{{ stats.calls_30d }}</div></div>
+    <div class="stat"><div class="text-xs text-ink-500 mb-1">Webhooks</div><div class="text-2xl font-bold">{{ webhooks.count }}</div></div>
+  </div>
+
+  <!-- API keys management -->
+  <div class="card">
+    <div class="px-4 py-3 border-b border-gray-200 flex items-center justify-between">
+      <h3 class="font-semibold">API Keys</h3>
+      <form method="post" action="/developers/keys/create/" class="flex items-end gap-2">
+        {% csrf_token %}
+        <input type="text" name="name" placeholder="Label" class="input text-xs w-40" required>
+        <label class="text-xs flex items-center gap-1"><input type="checkbox" name="sandbox"> Sandbox</label>
+        <button class="btn btn-primary text-xs py-1.5">+ New Key</button>
+      </form>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="bg-gray-50 text-xs text-ink-500 uppercase">
+          <tr>
+            <th class="px-4 py-2 text-left">Name</th>
+            <th class="px-4 py-2 text-left">Key</th>
+            <th class="px-4 py-2 text-right">Daily Quota</th>
+            <th class="px-4 py-2 text-right">Calls Today</th>
+            <th class="px-4 py-2 text-right">Total</th>
+            <th class="px-4 py-2 text-left">Status</th>
+            <th class="px-4 py-2"></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+          {% for k in api_keys %}
+          <tr class="table-row">
+            <td class="px-4 py-2 font-medium">{{ k.name }}</td>
+            <td class="px-4 py-2"><code class="font-mono text-xs bg-gray-100 px-2 py-0.5 rounded">{{ k.masked }}</code></td>
+            <td class="px-4 py-2 text-right">{{ k.daily_quota }}</td>
+            <td class="px-4 py-2 text-right">{{ k.calls_today }}</td>
+            <td class="px-4 py-2 text-right">{{ k.total_calls }}</td>
+            <td class="px-4 py-2">
+              {% if k.is_active %}<span class="badge badge-green">Active</span>{% else %}<span class="badge badge-gray">Revoked</span>{% endif %}
+              {% if k.is_sandbox %}<span class="badge badge-yellow ml-1">Sandbox</span>{% endif %}
+            </td>
+            <td class="px-4 py-2">
+              {% if k.is_active %}
+              <div class="flex gap-2">
+                <form method="post" action="/developers/keys/{{ k.id }}/regenerate/" onsubmit="return confirm('Regenerate this key? The old key will stop working immediately.')" style="display:inline">
+                  {% csrf_token %}
+                  <button class="text-xs text-yellow-600 hover:underline" title="Generate new key, keep ID & quota">Regenerate</button>
+                </form>
+                <form method="post" action="/developers/keys/{{ k.id }}/revoke/" onsubmit="return confirm('Revoke this key permanently?')" style="display:inline">
+                  {% csrf_token %}
+                  <button class="text-xs text-red-600 hover:underline">Revoke</button>
+                </form>
+              </div>
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="7" class="px-4 py-12 text-center text-ink-400">No API keys yet. Create your first one.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Quick API reference -->
+  <div class="card">
+    <div class="px-4 py-3 border-b border-gray-200"><h3 class="font-semibold">Quick API Reference</h3></div>
+    <div class="p-4 grid md:grid-cols-2 gap-3 text-sm">
+      <div><code class="text-brand-600 font-mono">GET</code> <code>/api/v1/ipos/</code></div>
+      <div><code class="text-brand-600 font-mono">GET</code> <code>/api/v1/ipos/open/</code></div>
+      <div><code class="text-brand-600 font-mono">GET</code> <code>/api/v1/ipos/{id}/</code></div>
+      <div><code class="text-brand-600 font-mono">GET</code> <code>/api/v1/sme/</code></div>
+      <div><code class="text-brand-600 font-mono">GET</code> <code>/api/v1/gmp/?latest=1</code></div>
+      <div><code class="text-brand-600 font-mono">GET</code> <code>/api/v1/gmp/history/?ipo_slug=...</code></div>
+      <div><code class="text-brand-600 font-mono">GET</code> <code>/api/v1/kostak/</code></div>
+      <div><code class="text-brand-600 font-mono">GET</code> <code>/api/v1/subject-sauda/</code></div>
+      <div><code class="text-brand-600 font-mono">GET</code> <code>/api/v1/subscription/</code></div>
+      <div><code class="text-brand-600 font-mono">GET</code> <code>/api/v1/listings/performance/</code></div>
+      <div><code class="text-brand-600 font-mono">GET</code> <code>/api/v1/calendar/?period=upcoming</code></div>
+      <div><code class="text-brand-600 font-mono">GET</code> <code>/api/v1/analytics/</code></div>
+    </div>
+    <div class="px-4 pb-4">
+      <p class="text-xs text-ink-500 mb-2">Example request:</p>
+      <pre class="bg-ink-900 text-gray-100 p-3 rounded text-xs overflow-x-auto"><code>curl -H "X-API-Key: ig_live_xxxxxxxxxxxxx" \
+     -H "Accept: application/json" \
+     https://api.ipogrey.in/api/v1/ipos/?status=open</code></pre>
+    </div>
+  </div>
+
+  <!-- Recent usage -->
+  <div class="card">
+    <div class="px-4 py-3 border-b border-gray-200"><h3 class="font-semibold">Recent API Requests</h3></div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="bg-gray-50 text-xs text-ink-500 uppercase">
+          <tr>
+            <th class="px-4 py-2 text-left">Time</th>
+            <th class="px-4 py-2 text-left">Method</th>
+            <th class="px-4 py-2 text-left">Path</th>
+            <th class="px-4 py-2 text-left">Status</th>
+            <th class="px-4 py-2 text-right">Response</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+          {% for log in usage_logs %}
+          <tr class="table-row">
+            <td class="px-4 py-2 text-xs">{{ log.created_at|date:"j M H:i" }}</td>
+            <td class="px-4 py-2"><code class="text-xs">{{ log.method }}</code></td>
+            <td class="px-4 py-2 font-mono text-xs">{{ log.path }}</td>
+            <td class="px-4 py-2"><span class="badge {% if log.status_code < 300 %}badge-green{% elif log.status_code < 500 %}badge-yellow{% else %}badge-red{% endif %}">{{ log.status_code }}</span></td>
+            <td class="px-4 py-2 text-xs">{{ log.response_ms }}ms</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" class="px-4 py-12 text-center text-ink-400">No requests yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Webhooks -->
+  <div class="card">
+    <div class="px-4 py-3 border-b border-gray-200 flex items-center justify-between">
+      <h3 class="font-semibold">Webhooks</h3>
+      <form method="post" action="/developers/webhooks/create/" class="flex items-end gap-2">
+        {% csrf_token %}
+        <input type="url" name="url" placeholder="https://your-app.com/webhook" class="input text-xs w-64" required>
+        <input type="text" name="event_types" value="gmp.change,ipo.open" class="input text-xs w-48">
+        <button class="btn btn-primary text-xs py-1.5">+ Add Webhook</button>
+      </form>
+    </div>
+    <div class="divide-y divide-gray-100">
+      {% for w in webhooks %}
+      <div class="px-4 py-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-sm font-medium">{{ w.url }}</div>
+            <div class="text-xs text-ink-500">Events: {{ w.event_types }}</div>
+          </div>
+          <div class="text-right text-xs">
+            <div>Status: {{ w.last_status|default:"—" }}</div>
+            <div>Failures: {{ w.failure_count }}</div>
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <div class="px-4 py-6 text-center text-sm text-ink-400">No webhooks configured.</div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Widgets -->
+  <div class="card">
+    <div class="px-4 py-3 border-b border-gray-200 flex items-center justify-between">
+      <h3 class="font-semibold">White-Label Widgets</h3>
+      <form method="post" action="/developers/widgets/create/" class="flex flex-wrap items-end gap-2">
+        {% csrf_token %}
+        <input type="text" name="name" placeholder="Widget name" class="input text-xs w-32" required>
+        <select name="widget_type" class="input text-xs">
+          <option value="latest_gmp">Latest GMP</option>
+          <option value="upcoming_ipo">Upcoming IPO</option>
+          <option value="open_ipo">Open IPO</option>
+          <option value="sme_ipo">SME IPO</option>
+          <option value="calendar">Calendar</option>
+          <option value="subscription">Subscription</option>
+          <option value="listing_perf">Listing Performance</option>
+          <option value="gmp_chart">GMP Chart</option>
+          <option value="comparison">Comparison</option>
+          <option value="market_overview">Market Overview</option>
+        </select>
+        <input type="color" name="primary_color" value="#1f2937" class="w-10 h-8">
+        <input type="color" name="accent_color" value="#10b981" class="w-10 h-8">
+        <button class="btn btn-primary text-xs py-1.5">+ Create</button>
+      </form>
+    </div>
+    <div class="divide-y divide-gray-100">
+      {% for w in widgets %}
+      <div class="px-4 py-3 flex items-center justify-between">
+        <div>
+          <div class="text-sm font-medium">{{ w.name }} <span class="badge badge-gray ml-1">{{ w.get_widget_type_display }}</span></div>
+          <div class="text-xs text-ink-500">{{ w.width }}×{{ w.height }} · {{ w.theme }} · {{ w.views_count }} views</div>
+          <div class="text-xs text-ink-400 mt-1">Embed URL: <code>https://api.ipogrey.in/widgets/embed/{{ w.embed_token }}/</code></div>
+        </div>
+        <a href="/widgets/embed/{{ w.embed_token }}/" target="_blank" class="btn btn-outline text-xs">Preview →</a>
+      </div>
+      {% empty %}
+      <div class="px-4 py-6 text-center text-sm text-ink-400">No widgets configured.</div>
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}

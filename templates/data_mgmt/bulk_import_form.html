@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Import {{ data_type }} — {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="bg-white border-b border-gray-200">
+  <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <a href="/data/bulk-import/" class="text-xs text-brand-600 hover:underline">← Back</a>
+    <h1 class="text-2xl font-bold mt-2">Import {{ data_type }} Records</h1>
+    <p class="text-sm text-ink-500 mt-1">Upload a CSV file to bulk import.</p>
+  </div>
+</div>
+<div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+  <div class="card p-6">
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="mb-4">
+        <label class="label">CSV File</label>
+        <input type="file" name="csv_file" accept=".csv" class="input" required>
+      </div>
+      <div class="mb-4 p-3 bg-gray-50 rounded">
+        <div class="text-xs text-ink-500 mb-1">Expected columns:</div>
+        <code class="text-xs font-mono">{{ expected_columns|join:", " }}</code>
+      </div>
+      <div class="mb-4 p-3 bg-yellow-50 rounded">
+        <div class="text-xs text-ink-500 mb-1">Example row:</div>
+        <code class="text-xs font-mono">{{ example }}</code>
+      </div>
+      <button class="btn btn-primary">Upload &amp; Import</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

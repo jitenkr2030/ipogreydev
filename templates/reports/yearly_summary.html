@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Yearly Market Report {{ year }} — {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="bg-white border-b border-gray-200">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-bold">Yearly Market Report — {{ year }}</h1>
+      <p class="text-sm text-ink-500 mt-1">Annual IPO market summary with sector &amp; monthly breakdowns.</p>
+    </div>
+    <div class="flex gap-2">
+      <a href="/reports/market/yearly/{{ year|add:'-1' }}/" class="btn btn-outline text-sm">← {{ year|add:'-1' }}</a>
+      <a href="/reports/market/yearly/{{ year|add:'1' }}/" class="btn btn-outline text-sm">{{ year|add:'1' }} →</a>
+    </div>
+  </div>
+</div>
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+  <div class="grid grid-cols-2 md:grid-cols-6 gap-4">
+    <div class="stat"><div class="text-xs text-ink-500 mb-1">Total IPOs</div><div class="text-xl font-bold">{{ stats.count }}</div></div>
+    <div class="stat"><div class="text-xs text-ink-500 mb-1">Mainboard</div><div class="text-xl font-bold">{{ stats.mainboard }}</div></div>
+    <div class="stat"><div class="text-xs text-ink-500 mb-1">SME</div><div class="text-xl font-bold text-purple-600">{{ stats.sme }}</div></div>
+    <div class="stat"><div class="text-xs text-ink-500 mb-1">Funds Raised</div><div class="text-xl font-bold">₹{{ stats.funds_cr|floatformat:0|intcomma }} Cr</div></div>
+    <div class="stat"><div class="text-xs text-ink-500 mb-1">Listed</div><div class="text-xl font-bold text-brand-600">{{ stats.listed }}</div></div>
+    <div class="stat"><div class="text-xs text-ink-500 mb-1">Avg Listing Gain</div><div class="text-xl font-bold {% if stats.avg_listing_gain > 0 %}text-brand-600{% elif stats.avg_listing_gain < 0 %}text-red-600{% endif %}">{{ stats.avg_listing_gain|floatformat:2 }}%</div></div>
+  </div>
+
+  <div class="grid md:grid-cols-2 gap-6">
+    <div class="card">
+      <div class="px-4 py-3 border-b border-gray-200"><h3 class="font-semibold">Sector-wise Activity</h3></div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-gray-50 text-xs text-ink-500 uppercase"><tr><th class="px-4 py-2 text-left">Sector</th><th class="px-4 py-2 text-right">IPOs</th><th class="px-4 py-2 text-right">Funds (₹ Cr)</th></tr></thead>
+          <tbody class="divide-y divide-gray-100">
+            {% for s in sector_stats %}
+            <tr class="table-row"><td class="px-4 py-2 font-medium">{{ s.sector }}</td><td class="px-4 py-2 text-right">{{ s.count }}</td><td class="px-4 py-2 text-right font-mono">{{ s.funds|floatformat:0|default:"0"|intcomma }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="px-4 py-3 border-b border-gray-200"><h3 class="font-semibold">Monthly Breakdown</h3></div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-gray-50 text-xs text-ink-500 uppercase"><tr><th class="px-4 py-2 text-left">Month</th><th class="px-4 py-2 text-right">IPOs</th><th class="px-4 py-2 text-right">Funds (₹ Cr)</th></tr></thead>
+          <tbody class="divide-y divide-gray-100">
+            {% for m in monthly_stats %}
+            <tr class="table-row"><td class="px-4 py-2 font-medium">{{ m.month|date:"F Y" }}</td><td class="px-4 py-2 text-right">{{ m.count }}</td><td class="px-4 py-2 text-right font-mono">{{ m.funds|floatformat:0|default:"0"|intcomma }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="card overflow-x-auto">
+    <div class="px-4 py-3 border-b border-gray-200"><h3 class="font-semibold">All IPOs in {{ year }}</h3></div>
+    <table class="w-full text-sm">
+      <thead class="bg-gray-50 text-xs text-ink-500 uppercase"><tr><th class="px-4 py-2 text-left">IPO</th><th class="px-4 py-2 text-left">Type</th><th class="px-4 py-2 text-right">Issue Size</th><th class="px-4 py-2 text-left">Opens</th><th class="px-4 py-2 text-left">Listed</th></tr></thead>
+      <tbody class="divide-y divide-gray-100">
+        {% for ipo in ipos %}
+        <tr class="table-row"><td class="px-4 py-2"><a href="/ipos/{{ ipo.slug }}/" class="font-medium hover:text-brand-600">{{ ipo.name }}</a></td><td class="px-4 py-2"><span class="badge {% if ipo.ipo_type == 'sme' %}badge-purple{% else %}badge-blue{% endif %}">{{ ipo.get_ipo_type_display }}</span></td><td class="px-4 py-2 text-right">{{ ipo.issue_size_display }}</td><td class="px-4 py-2 text-xs">{{ ipo.open_date|date:"j M" }}</td><td class="px-4 py-2 text-xs">{{ ipo.listing_date|date:"j M"|default:"—" }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Pricing &amp; Plans — {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="bg-gradient-to-br from-ink-900 to-ink-700 text-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 text-center">
+    <h1 class="text-4xl font-bold mb-3">Pricing &amp; Plans</h1>
+    <p class="text-gray-300 max-w-2xl mx-auto">Start free. Upgrade when you need more API calls, widgets or history. Cancel anytime.</p>
+  </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+  <div class="grid md:grid-cols-5 gap-4">
+    {% for plan in plans %}
+    <div class="card p-5 flex flex-col {% if plan.is_featured %}border-brand-600 border-2 shadow-lg{% endif %}">
+      {% if plan.is_featured %}<div class="text-center mb-2"><span class="badge badge-green">RECOMMENDED</span></div>{% endif %}
+      <div class="text-center mb-3">
+        <h3 class="font-bold text-lg">{{ plan.name }}</h3>
+        <div class="text-3xl font-bold mt-1">{{ plan.price_display }}</div>
+        {% if plan.yearly_price > 0 %}
+        <div class="text-xs text-ink-500 mt-1">or {{ plan.yearly_price_display }} annually</div>
+        {% endif %}
+      </div>
+      <p class="text-xs text-ink-500 mb-4 text-center">{{ plan.description }}</p>
+      <ul class="text-xs space-y-2 mb-4 flex-1">
+        <li class="flex items-center gap-2"><span class="text-brand-600">✓</span> {{ plan.api_calls_per_month|default:"10" }} API calls/month</li>
+        <li class="flex items-center gap-2"><span class="text-brand-600">✓</span> {{ plan.api_calls_per_day|default:"10" }} calls/day</li>
+        <li class="flex items-center gap-2"><span class="text-brand-600">✓</span> {{ plan.history_months }} months history</li>
+        <li class="flex items-center gap-2"><span class="text-brand-600">✓</span> {{ plan.widget_count }} widgets</li>
+        <li class="flex items-center gap-2"><span class="text-brand-600">✓</span> {{ plan.webhook_count }} webhooks</li>
+        {% if plan.whitelabel %}<li class="flex items-center gap-2"><span class="text-brand-600">✓</span> White-label</li>{% endif %}
+        {% if plan.dedicated_feeds %}<li class="flex items-center gap-2"><span class="text-brand-600">✓</span> Dedicated feeds</li>{% endif %}
+        <li class="flex items-center gap-2"><span class="text-brand-600">✓</span> SLA: {{ plan.sla_tier }}</li>
+      </ul>
+      {% if user.is_authenticated %}
+      <form method="post" action="/billing/subscribe/{{ plan.code }}/">
+        {% csrf_token %}
+        <input type="hidden" name="cycle" value="monthly">
+        <button class="btn {% if plan.is_featured %}btn-primary{% else %}btn-outline{% endif %} w-full justify-center text-sm">Subscribe</button>
+      </form>
+      {% else %}
+      <a href="/auth/register/" class="btn {% if plan.is_featured %}btn-primary{% else %}btn-outline{% endif %} w-full justify-center text-sm">Get Started</a>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="mt-8 card p-5">
+    <h3 class="font-semibold mb-2">All plans include</h3>
+    <div class="grid md:grid-cols-2 gap-2 text-sm text-ink-600">
+      <div>✓ Access to all REST API endpoints</div>
+      <div>✓ JWT &amp; API key authentication</div>
+      <div>✓ CSV / Excel / JSON export</div>
+      <div>✓ IPO watchlist &amp; notifications</div>
+      <div>✓ Swagger / OpenAPI documentation</div>
+      <div>✓ Webhook integration</div>
+      <div>✓ Sandbox environment</div>
+      <div>✓ Email &amp; in-app support</div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Allotments — {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="bg-white border-b border-gray-200">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <h1 class="text-2xl font-bold">IPO Allotments</h1>
+    <p class="text-sm text-ink-500 mt-1">Allotment dates, registrar info &amp; refund status.</p>
+  </div>
+</div>
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+  <div class="card overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead class="bg-gray-50 text-xs text-ink-500 uppercase">
+        <tr>
+          <th class="px-4 py-3 text-left">IPO</th>
+          <th class="px-4 py-3 text-left">Registrar</th>
+          <th class="px-4 py-3 text-left">Allotment Date</th>
+          <th class="px-4 py-3 text-right">Total Applications</th>
+          <th class="px-4 py-3 text-right">Retail Prob.</th>
+          <th class="px-4 py-3 text-left">Refund</th>
+          <th class="px-4 py-3 text-left">Demat Credit</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-100">
+        {% for i in items %}
+        <tr class="table-row">
+          <td class="px-4 py-3"><a href="/ipos/{{ i.ipo.slug }}/" class="font-medium hover:text-brand-600">{{ i.ipo.name }}</a></td>
+          <td class="px-4 py-3 text-xs">{{ i.registrar|default:"—" }}</td>
+          <td class="px-4 py-3 text-xs">{{ i.allotment_date|date:"j M Y"|default:"TBD" }}</td>
+          <td class="px-4 py-3 text-right font-mono">{{ i.total_applications|intcomma }}</td>
+          <td class="px-4 py-3 text-right font-mono">{{ i.retail_allotment_probability|floatformat:2 }}%</td>
+          <td class="px-4 py-3 text-xs">{{ i.refund_initiation_date|date:"j M"|default:"—" }}</td>
+          <td class="px-4 py-3 text-xs">{{ i.demat_credit_date|date:"j M"|default:"—" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="px-4 py-12 text-center text-ink-400">No allotment data yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

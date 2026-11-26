@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}{{ ipo_type|title }} IPOs — {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="bg-white border-b border-gray-200">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div class="flex items-center justify-between flex-wrap gap-3">
+      <div>
+        <h1 class="text-2xl font-bold">{% if ipo_type == "sme" %}SME IPOs{% else %}Mainboard IPOs{% endif %}</h1>
+        <p class="text-sm text-ink-500 mt-1">{% if ipo_type == "sme" %}BSE SME &amp; NSE Emerge{% else %}BSE &amp; NSE Mainboard{% endif %} · {{ ipos.count }} IPOs</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="?status=" class="badge {% if not status %}badge-blue{% else %}badge-gray{% endif %}">All</a>
+        <a href="?status=upcoming" class="badge {% if status == 'upcoming' %}badge-blue{% else %}badge-gray{% endif %}">Upcoming</a>
+        <a href="?status=open" class="badge {% if status == 'open' %}badge-green{% else %}badge-gray{% endif %}">Open</a>
+        <a href="?status=closed" class="badge {% if status == 'closed' %}badge-yellow{% else %}badge-gray{% endif %}">Closed</a>
+        <a href="?status=listed" class="badge {% if status == 'listed' %}badge-purple{% else %}badge-gray{% endif %}">Listed</a>
+      </div>
+    </div>
+
+    <form method="get" class="mt-4 flex flex-wrap gap-2 items-center">
+      <input type="text" name="q" value="{{ q|default:'' }}" placeholder="Search IPO name or company..." class="input flex-1 max-w-xs">
+      {% if sectors %}
+      <select name="sector" class="input max-w-[180px]">
+        <option value="">All sectors</option>
+        {% for s in sectors %}<option value="{{ s }}" {% if sector == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+      </select>
+      {% endif %}
+      <button class="btn btn-outline text-sm">Filter</button>
+    </form>
+  </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+  <div class="card overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead class="bg-gray-50 text-xs text-ink-500 uppercase">
+        <tr>
+          <th class="px-4 py-3 text-left">IPO</th>
+          <th class="px-4 py-3 text-left">Status</th>
+          <th class="px-4 py-3 text-left">Price Band</th>
+          <th class="px-4 py-3 text-right">Issue Size</th>
+          <th class="px-4 py-3 text-right">Lot</th>
+          <th class="px-4 py-3 text-right">Min Inv.</th>
+          <th class="px-4 py-3 text-right">GMP</th>
+          <th class="px-4 py-3 text-left">Opens</th>
+          <th class="px-4 py-3 text-left">Closes</th>
+          {% if status == 'listed' %}<th class="px-4 py-3 text-right">Listing Gain</th>{% endif %}
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-100">
+        {% for ipo in ipos %}
+        <tr class="table-row">
+          <td class="px-4 py-3">
+            <a href="/ipos/{{ ipo.slug }}/" class="font-medium hover:text-brand-600">{{ ipo.name }}</a>
+            <div class="text-xs text-ink-500">{{ ipo.company.name|default:ipo.sector }}</div>
+          </td>
+          <td class="px-4 py-3">
+            <span class="badge {% if ipo.status == 'open' %}badge-green{% elif ipo.status == 'upcoming' %}badge-blue{% elif ipo.status == 'listed' %}badge-purple{% elif ipo.status == 'closed' %}badge-yellow{% else %}badge-gray{% endif %}">{{ ipo.get_status_display }}</span>
+          </td>
+          <td class="px-4 py-3 font-mono">{{ ipo.price_band_display }}</td>
+          <td class="px-4 py-3 text-right">{{ ipo.issue_size_display }}</td>
+          <td class="px-4 py-3 text-right">{{ ipo.lot_size }}</td>
+          <td class="px-4 py-3 text-right font-mono text-xs">₹{{ ipo.minimum_investment|floatformat:0|intcomma }}</td>
+          <td class="px-4 py-3 text-right">
+            {% with gmp=ipo.latest_gmp %}
+              {% if gmp %}
+                <span class="font-mono {% if gmp.value > 0 %}text-brand-600{% elif gmp.value < 0 %}text-red-600{% endif %}">₹{{ gmp.value|floatformat:0 }}</span>
+              {% else %}
+                <span class="text-ink-400">—</span>
+              {% endif %}
+            {% endwith %}
+          </td>
+          <td class="px-4 py-3 text-xs">{{ ipo.open_date|date:"j M"|default:"—" }}</td>
+          <td class="px-4 py-3 text-xs">{{ ipo.close_date|date:"j M"|default:"—" }}</td>
+          {% if status == 'listed' %}
+          <td class="px-4 py-3 text-right">
+            {% with gain=ipo.listing_gain_pct %}
+              {% if gain is not None %}
+                <span class="font-mono {% if gain > 0 %}text-brand-600{% elif gain < 0 %}text-red-600{% endif %}">{{ gain|floatformat:2 }}%</span>
+              {% else %}—{% endif %}
+            {% endwith %}
+          </td>
+          {% endif %}
+        </tr>
+        {% empty %}
+        <tr><td colspan="10" class="px-4 py-12 text-center text-ink-400">No IPOs match the current filters.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

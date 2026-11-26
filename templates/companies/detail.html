@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}{{ company.name }} — Company Profile — {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="bg-white border-b border-gray-200">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <h1 class="text-2xl font-bold">{{ company.name }}</h1>
+    <p class="text-sm text-ink-500 mt-1">{{ company.get_exchange_display }} · {{ company.industry|default:company.sector }} · {{ company.city }}, {{ company.state }}</p>
+  </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+  <div class="card p-5">
+    <h3 class="font-semibold mb-2">Business Description</h3>
+    <p class="text-sm text-ink-600 leading-relaxed">{{ company.business_description|default:"Not available." }}</p>
+    {% if company.website %}
+    <a href="{{ company.website }}" target="_blank" class="text-xs text-brand-600 hover:underline mt-2 inline-block">{{ company.website }} ↗</a>
+    {% endif %}
+  </div>
+
+  <div class="grid md:grid-cols-2 gap-6">
+    <div class="card p-5">
+      <h3 class="font-semibold mb-3">Key Facts</h3>
+      <dl class="text-sm space-y-2">
+        <div class="flex justify-between"><dt class="text-ink-500">Incorporated</dt><dd>{{ company.incorporation_date|date:"j M Y"|default:"—" }}</dd></div>
+        <div class="flex justify-between"><dt class="text-ink-500">CIN</dt><dd>{{ company.cin|default:"—" }}</dd></div>
+        <div class="flex justify-between"><dt class="text-ink-500">PAN</dt><dd>{{ company.pan|default:"—" }}</dd></div>
+        <div class="flex justify-between"><dt class="text-ink-500">ISIN</dt><dd>{{ company.isin|default:"—" }}</dd></div>
+        <div class="flex justify-between"><dt class="text-ink-500">Industry</dt><dd>{{ company.industry|default:"—" }}</dd></div>
+        <div class="flex justify-between"><dt class="text-ink-500">Sector</dt><dd>{{ company.sector|default:"—" }}</dd></div>
+        <div class="flex justify-between"><dt class="text-ink-500">Registered Office</dt><dd class="text-right">{{ company.registered_office|default:company.city }}</dd></div>
+      </dl>
+    </div>
+    <div class="card p-5">
+      <h3 class="font-semibold mb-3">IPOs</h3>
+      <div class="divide-y divide-gray-100">
+        {% for ipo in ipos %}
+        <a href="/ipos/{{ ipo.slug }}/" class="block px-3 py-2 -mx-3 -my-2 rounded table-row">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-sm font-medium">{{ ipo.name }}</div>
+              <div class="text-xs text-ink-500">{{ ipo.get_ipo_type_display }} · {{ ipo.open_date|date:"M Y" }}</div>
+            </div>
+            <span class="badge {% if ipo.status == 'listed' %}badge-purple{% elif ipo.status == 'open' %}badge-green{% else %}badge-gray{% endif %}">{{ ipo.get_status_display }}</span>
+          </div>
+        </a>
+        {% empty %}
+        <div class="text-sm text-ink-400 text-center py-4">No IPOs.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  {% if financials %}
+  <div class="card overflow-x-auto">
+    <div class="px-4 py-3 border-b border-gray-200"><h3 class="font-semibold">Financial History</h3></div>
+    <table class="w-full text-sm">
+      <thead class="bg-gray-50 text-xs text-ink-500 uppercase">
+        <tr>
+          <th class="px-4 py-2 text-left">Period</th>
+          <th class="px-4 py-2 text-right">Revenue</th>
+          <th class="px-4 py-2 text-right">PAT</th>
+          <th class="px-4 py-2 text-right">EPS</th>
+          <th class="px-4 py-2 text-right">Net Worth</th>
+          <th class="px-4 py-2 text-right">Debt</th>
+          <th class="px-4 py-2 text-right">P/E</th>
+          <th class="px-4 py-2 text-right">ROE %</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-100">
+        {% for f in financials %}
+        <tr class="table-row">
+          <td class="px-4 py-2 font-medium">{{ f.period }}</td>
+          <td class="px-4 py-2 text-right font-mono">₹{{ f.revenue|floatformat:0|intcomma }}</td>
+          <td class="px-4 py-2 text-right font-mono">₹{{ f.profit_after_tax|floatformat:0|intcomma }}</td>
+          <td class="px-4 py-2 text-right font-mono">₹{{ f.eps|floatformat:2 }}</td>
+          <td class="px-4 py-2 text-right font-mono">₹{{ f.net_worth|floatformat:0|intcomma }}</td>
+          <td class="px-4 py-2 text-right font-mono">₹{{ f.total_debt|floatformat:0|intcomma }}</td>
+          <td class="px-4 py-2 text-right font-mono">{{ f.pe_ratio|floatformat:2 }}</td>
+          <td class="px-4 py-2 text-right font-mono">{{ f.roe_pct|floatformat:2 }}%</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  <div class="grid md:grid-cols-2 gap-6">
+    {% if promoters %}
+    <div class="card p-5">
+      <h3 class="font-semibold mb-3">Promoters</h3>
+      <div class="divide-y divide-gray-100">
+        {% for p in promoters %}
+        <div class="py-2 text-sm">
+          <div class="font-medium">{{ p.name }} {% if p.designation %}<span class="text-xs text-ink-500">— {{ p.designation }}</span>{% endif %}</div>
+          <div class="text-xs text-ink-500">Holding: {{ p.holding_percentage|floatformat:2 }}%</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    {% if management %}
+    <div class="card p-5">
+      <h3 class="font-semibold mb-3">Key Management Personnel</h3>
+      <div class="divide-y divide-gray-100">
+        {% for m in management %}
+        <div class="py-2 text-sm">
+          <div class="font-medium">{{ m.name }} <span class="text-xs text-ink-500">— {{ m.designation }}</span></div>
+          <div class="text-xs text-ink-500">{% if m.qualification %}{{ m.qualification }} · {% endif %}{% if m.experience_years %}{{ m.experience_years }} yrs exp{% endif %}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  {% if risks %}
+  <div class="card p-5">
+    <h3 class="font-semibold mb-3">Risk Factors</h3>
+    <div class="space-y-2">
+      {% for r in risks %}
+      <div class="border-l-2 {% if r.severity == 'high' %}border-red-500{% elif r.severity == 'medium' %}border-yellow-500{% else %}border-gray-300{% endif %} pl-3">
+        <div class="text-sm font-medium">{{ r.summary }}</div>
+        {% if r.description %}<div class="text-xs text-ink-500 mt-1">{{ r.description }}</div>{% endif %}
+        <span class="badge {% if r.severity == 'high' %}badge-red{% elif r.severity == 'medium' %}badge-yellow{% else %}badge-gray{% endif %} mt-1">{{ r.get_severity_display }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

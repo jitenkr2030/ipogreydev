@@ -1,0 +1,59 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ widget.brand_name|default:widget.name }}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: {{ widget.font_family|default:"Inter, sans-serif" }}; margin:0; }
+    .widget-card { background: {% if widget.theme == 'dark' %}#1f2937{% else %}#fff{% endif %}; color: {% if widget.theme == 'dark' %}#fff{% else %}#1f2937{% endif %}; border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px; }
+    .widget-title { color: {{ widget.primary_color }}; font-weight: 600; font-size: 14px; margin-bottom: 8px; }
+    .widget-value { color: {{ widget.accent_color }}; font-size: 20px; font-weight: bold; }
+    .item { padding: 6px 0; border-bottom: 1px solid #f3f4f6; }
+    .item:last-child { border-bottom: 0; }
+    a { text-decoration: none; color: inherit; }
+    .footer { font-size: 10px; color: {% if widget.theme == 'dark' %}#9ca3af{% else %}#6b7280{% endif %}; margin-top: 8px; text-align: right; }
+  </style>
+</head>
+<body>
+<div class="widget-card" style="width: {{ widget.width }}px; min-height: {{ widget.height }}px;">
+  <div class="widget-title">{{ widget.brand_name|default:widget.name }}</div>
+
+  {% if widget.widget_type == 'latest_gmp' or widget.widget_type == 'gmp_chart' %}
+    <div class="text-xs mb-2" style="color: {% if widget.theme == 'dark' %}#9ca3af{% else %}#6b7280{% endif %}">Latest Grey Market Premium</div>
+    {% for g in gmps|slice:":8" %}
+    <a href="https://ipogrey.in/ipos/{{ g.ipo.slug }}/" target="_blank" class="item flex items-center justify-between">
+      <span class="truncate text-sm pr-2">{{ g.ipo.name }}</span>
+      <span class="widget-value" style="font-size: 14px;">₹{{ g.value|floatformat:0 }}</span>
+    </a>
+    {% endfor %}
+  {% elif widget.widget_type == 'open_ipo' or widget.widget_type == 'upcoming_ipo' or widget.widget_type == 'sme_ipo' %}
+    <div class="text-xs mb-2" style="color: {% if widget.theme == 'dark' %}#9ca3af{% else %}#6b7280{% endif %}">Currently Open IPOs</div>
+    {% for ipo in ipos %}
+    <a href="https://ipogrey.in/ipos/{{ ipo.slug }}/" target="_blank" class="item">
+      <div class="flex items-center justify-between">
+        <span class="truncate text-sm pr-2 font-medium">{{ ipo.name }}</span>
+        <span class="text-xs">{{ ipo.price_band_display }}</span>
+      </div>
+      <div class="text-xs" style="color: {% if widget.theme == 'dark' %}#9ca3af{% else %}#6b7280{% endif %}">Closes {{ ipo.close_date|date:"j M" }}</div>
+    </a>
+    {% endfor %}
+  {% elif widget.widget_type == 'calendar' %}
+    <div class="text-xs mb-2" style="color: {% if widget.theme == 'dark' %}#9ca3af{% else %}#6b7280{% endif %}">Upcoming IPO Events</div>
+    {% for ipo in ipos %}
+    <a href="https://ipogrey.in/ipos/{{ ipo.slug }}/" target="_blank" class="item">
+      <div class="text-sm font-medium truncate">{{ ipo.name }}</div>
+      <div class="text-xs" style="color: {% if widget.theme == 'dark' %}#9ca3af{% else %}#6b7280{% endif %}">Opens {{ ipo.open_date|date:"j M Y" }}</div>
+    </a>
+    {% endfor %}
+  {% else %}
+    <div class="text-xs" style="color: {% if widget.theme == 'dark' %}#9ca3af{% else %}#6b7280{% endif %}">Widget Type: {{ widget.get_widget_type_display }}</div>
+    <div class="mt-2">Embedded data — view on IPOGrey for details.</div>
+  {% endif %}
+
+  <div class="footer">Powered by <a href="https://ipogrey.in/" target="_blank" style="color: {{ widget.accent_color }};">IPOGrey</a></div>
+</div>
+</body>
+</html>

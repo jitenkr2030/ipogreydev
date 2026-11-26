@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}My Subscription — {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="bg-white border-b border-gray-200">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <h1 class="text-2xl font-bold">My Subscription</h1>
+    <p class="text-sm text-ink-500 mt-1">Manage plan, view invoices, change or cancel.</p>
+  </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+  {% if active %}
+  <div class="card p-6">
+    <div class="flex items-start justify-between">
+      <div>
+        <div class="text-xs text-ink-500 mb-1">Current Plan</div>
+        <h2 class="text-2xl font-bold">{{ active.plan.name }}</h2>
+        <div class="text-sm text-ink-500 mt-1">
+          Status: <span class="badge {% if active.status == 'active' %}badge-green{% elif active.status == 'trial' %}badge-blue{% elif active.status == 'past_due' %}badge-red{% else %}badge-gray{% endif %}">{{ active.get_status_display }}</span>
+        </div>
+        <div class="text-xs text-ink-500 mt-2">
+          Current period: {{ active.current_period_start|date:"j M Y" }} → {{ active.current_period_end|date:"j M Y" }}
+        </div>
+      </div>
+      <div class="flex flex-col gap-2 items-end">
+        <a href="/billing/plans/" class="btn btn-outline text-sm">Change Plan</a>
+        <form method="post" action="/billing/subscription/{{ active.id }}/cancel/" onsubmit="return confirm('Cancel subscription?')">
+          {% csrf_token %}
+          <button class="text-xs text-red-600 hover:underline">Cancel Subscription</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="card p-12 text-center">
+    <div class="text-ink-400 mb-4">
+      <svg class="w-16 h-16 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+    </div>
+    <h2 class="text-xl font-semibold mb-2">No active subscription</h2>
+    <p class="text-sm text-ink-500 mb-6">Subscribe to a plan to unlock API access &amp; premium features.</p>
+    <a href="/billing/plans/" class="btn btn-primary">View Plans →</a>
+  </div>
+  {% endif %}
+
+  <!-- Invoices -->
+  <div class="card">
+    <div class="px-4 py-3 border-b border-gray-200"><h3 class="font-semibold">Invoices</h3></div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="bg-gray-50 text-xs text-ink-500 uppercase">
+          <tr>
+            <th class="px-4 py-2 text-left">Number</th>
+            <th class="px-4 py-2 text-left">Issue Date</th>
+            <th class="px-4 py-2 text-left">Due Date</th>
+            <th class="px-4 py-2 text-right">Amount</th>
+            <th class="px-4 py-2 text-right">GST</th>
+            <th class="px-4 py-2 text-right">Total</th>
+            <th class="px-4 py-2 text-left">Status</th>
+            <th class="px-4 py-2"></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+          {% for inv in invoices %}
+          <tr class="table-row">
+            <td class="px-4 py-2 font-mono">{{ inv.number }}</td>
+            <td class="px-4 py-2 text-xs">{{ inv.issue_date|date:"j M Y" }}</td>
+            <td class="px-4 py-2 text-xs">{{ inv.due_date|date:"j M Y" }}</td>
+            <td class="px-4 py-2 text-right font-mono">₹{{ inv.amount|floatformat:0 }}</td>
+            <td class="px-4 py-2 text-right font-mono">₹{{ inv.gst_amount|floatformat:0 }}</td>
+            <td class="px-4 py-2 text-right font-mono font-bold">₹{{ inv.total_amount|floatformat:0 }}</td>
+            <td class="px-4 py-2"><span class="badge {% if inv.status == 'paid' %}badge-green{% elif inv.status == 'overdue' %}badge-red{% elif inv.status == 'draft' %}badge-gray{% else %}badge-yellow{% endif %}">{{ inv.get_status_display }}</span></td>
+            <td class="px-4 py-2"><a href="/billing/invoice/{{ inv.number }}/" class="text-xs text-brand-600 hover:underline">View →</a></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="8" class="px-4 py-12 text-center text-ink-400">No invoices yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

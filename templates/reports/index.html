@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Reports &amp; Data Export — {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="bg-gradient-to-br from-ink-900 to-ink-700 text-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <h1 class="text-3xl font-bold">Reports &amp; Data Export</h1>
+    <p class="text-gray-300 mt-1">Download complete datasets in CSV, Excel, PDF and JSON formats.</p>
+  </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+  <!-- Reports grid -->
+  <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+    {% for r in reports %}
+    <div class="card p-5">
+      <h3 class="font-semibold mb-1">{{ r.label }}</h3>
+      <p class="text-xs text-ink-500 mb-3">Code: <code class="bg-gray-100 px-1 rounded">{{ r.code }}</code></p>
+      <div class="flex flex-wrap gap-2 text-xs">
+        <a href="/reports/{{ r.code }}/csv/" class="btn btn-outline text-xs py-1">CSV ↓</a>
+        <a href="/reports/{{ r.code }}/excel/" class="btn btn-outline text-xs py-1">Excel ↓</a>
+        <a href="/reports/{{ r.code }}/json/" class="btn btn-outline text-xs py-1">JSON ↓</a>
+        <a href="/reports/{{ r.code }}/pdf/" target="_blank" class="btn btn-outline text-xs py-1">PDF ↓</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Market summary reports -->
+  <div class="card p-5">
+    <h3 class="font-semibold mb-3">Market Summary Reports</h3>
+    <div class="grid md:grid-cols-2 gap-4 text-sm">
+      <a href="/reports/market/monthly/" class="block p-4 border border-gray-200 rounded hover:bg-gray-50">
+        <div class="font-medium">Monthly Market Report</div>
+        <div class="text-xs text-ink-500 mt-1">IPO count, funds raised, listings — for current month</div>
+      </a>
+      <a href="/reports/market/yearly/" class="block p-4 border border-gray-200 rounded hover:bg-gray-50">
+        <div class="font-medium">Yearly Market Report</div>
+        <div class="text-xs text-ink-500 mt-1">Annual summary with sector &amp; monthly breakdowns</div>
+      </a>
+      <a href="/reports/api-usage/" class="block p-4 border border-gray-200 rounded hover:bg-gray-50">
+        <div class="font-medium">API Usage Report</div>
+        <div class="text-xs text-ink-500 mt-1">Calls, errors &amp; endpoint breakdown (last 30 days)</div>
+      </a>
+    </div>
+  </div>
+
+  <!-- Export info -->
+  <div class="card p-5">
+    <h3 class="font-semibold mb-2">About Exports</h3>
+    <div class="text-sm text-ink-600 space-y-2">
+      <p><strong>CSV</strong> — Comma-separated values, opens in Excel / Google Sheets / Numbers. UTF-8 encoded.</p>
+      <p><strong>Excel (.xls)</strong> — Spreadsheet format with BOM for proper Unicode rendering in Excel.</p>
+      <p><strong>JSON</strong> — Structured data with metadata. Best for programmatic use &amp; API integration.</p>
+      <p><strong>PDF</strong> — Printable report with up to 500 rows. Best for sharing &amp; archiving.</p>
+      <p class="text-xs text-ink-400 mt-3">All exports are generated on-demand from live data. For scheduled/bulk exports, use the developer API.</p>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

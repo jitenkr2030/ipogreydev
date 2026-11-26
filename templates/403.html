@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}403 — Permission Denied{% endblock %}
+{% block sidebar %}{% endblock %}
+{% block content %}
+<div class="min-h-[60vh] flex items-center justify-center bg-gray-50 px-4">
+  <div class="text-center">
+    <div class="text-9xl font-bold text-yellow-600 mb-4">403</div>
+    <h1 class="text-2xl font-bold text-ink-900 mb-2">Permission Denied</h1>
+    <p class="text-ink-500 mb-6 max-w-md mx-auto">
+      You don't have permission to access this page.
+    </p>
+    <div class="flex flex-wrap gap-3 justify-center">
+      {% if user.is_authenticated %}
+      <a href="/dashboard/" class="btn btn-primary">← Your Dashboard</a>
+      {% else %}
+      <a href="/auth/login/" class="btn btn-primary">Sign In</a>
+      {% endif %}
+      <a href="/" class="btn btn-outline">Home</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}SME IPO Database — {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="bg-gradient-to-br from-purple-700 to-purple-900 text-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <h1 class="text-3xl font-bold">SME IPO Database</h1>
+    <p class="text-purple-100 mt-1">BSE SME &amp; NSE Emerge — IPOGrey's dedicated SME competitive advantage.</p>
+    <div class="flex items-center gap-2 mt-4">
+      <a href="?exchange=BSE_SME" class="badge {% if exchange == 'BSE_SME' %}bg-white text-purple-700{% else %}bg-white/20 text-white{% endif %}">BSE SME</a>
+      <a href="?exchange=NSE_EMERGE" class="badge {% if exchange == 'NSE_EMERGE' %}bg-white text-purple-700{% else %}bg-white/20 text-white{% endif %}">NSE Emerge</a>
+      <a href="?exchange=" class="badge {% if not exchange %}bg-white text-purple-700{% else %}bg-white/20 text-white{% endif %}">All Exchanges</a>
+    </div>
+    <form method="get" class="mt-4">
+      <input type="hidden" name="exchange" value="{{ exchange|default:'' }}">
+      <input type="text" name="q" value="{{ q|default:'' }}" placeholder="Search SME IPO..." class="px-3 py-2 rounded text-ink-900 text-sm w-full max-w-md">
+    </form>
+  </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+  <div class="card overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead class="bg-gray-50 text-xs text-ink-500 uppercase">
+        <tr>
+          <th class="px-4 py-3 text-left">IPO</th>
+          <th class="px-4 py-3 text-left">Status</th>
+          <th class="px-4 py-3 text-left">Exchange</th>
+          <th class="px-4 py-3 text-left">Price Band</th>
+          <th class="px-4 py-3 text-right">Issue Size</th>
+          <th class="px-4 py-3 text-right">Lot</th>
+          <th class="px-4 py-3 text-right">GMP</th>
+          <th class="px-4 py-3 text-left">Listed</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-100">
+        {% for ipo in ipos %}
+        <tr class="table-row">
+          <td class="px-4 py-3">
+            <a href="/sme/{{ ipo.slug }}/" class="font-medium hover:text-purple-600">{{ ipo.name }}</a>
+            <div class="text-xs text-ink-500">{{ ipo.sector|default:ipo.company.name }}</div>
+          </td>
+          <td class="px-4 py-3"><span class="badge {% if ipo.status == 'open' %}badge-green{% elif ipo.status == 'upcoming' %}badge-blue{% elif ipo.status == 'listed' %}badge-purple{% else %}badge-gray{% endif %}">{{ ipo.get_status_display }}</span></td>
+          <td class="px-4 py-3 text-xs">{{ ipo.get_exchange_display }}</td>
+          <td class="px-4 py-3 font-mono">{{ ipo.price_band_display }}</td>
+          <td class="px-4 py-3 text-right">{{ ipo.issue_size_display }}</td>
+          <td class="px-4 py-3 text-right">{{ ipo.lot_size }}</td>
+          <td class="px-4 py-3 text-right">
+            {% with gmp=ipo.latest_gmp %}
+              {% if gmp %}<span class="font-mono {% if gmp.value > 0 %}text-brand-600{% else %}text-red-600{% endif %}">₹{{ gmp.value|floatformat:0 }}</span>
+              {% else %}—{% endif %}
+            {% endwith %}
+          </td>
+          <td class="px-4 py-3 text-xs">{{ ipo.listing_date|date:"j M Y"|default:"—" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" class="px-4 py-12 text-center text-ink-400">No SME IPOs found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

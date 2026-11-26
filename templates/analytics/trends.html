@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Market Trends — {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="bg-gradient-to-br from-ink-900 to-ink-700 text-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <h1 class="text-3xl font-bold">Market Trends</h1>
+    <p class="text-gray-300 mt-1">Yearly fundraising, sector activity &amp; IPO market growth.</p>
+    <div class="flex items-center gap-2 mt-4 text-xs">
+      <a href="/analytics/" class="px-3 py-1 bg-white/10 rounded hover:bg-white/20">Overview</a>
+      <a href="/analytics/trends/" class="px-3 py-1 bg-white/10 rounded">Trends</a>
+      <a href="/analytics/indicators/" class="px-3 py-1 bg-white/10 rounded hover:bg-white/20">Indicators</a>
+    </div>
+  </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+  <div class="card">
+    <div class="px-4 py-3 border-b border-gray-200"><h3 class="font-semibold">Yearly IPO Fundraising</h3></div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="bg-gray-50 text-xs text-ink-500 uppercase">
+          <tr><th class="px-4 py-2 text-left">Year</th><th class="px-4 py-2 text-right">IPOs</th><th class="px-4 py-2 text-right">Funds (₹ Cr)</th></tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+          {% for row in yearly_data %}
+          <tr class="table-row">
+            <td class="px-4 py-2 font-medium">{{ row.year }}</td>
+            <td class="px-4 py-2 text-right">{{ row.count }}</td>
+            <td class="px-4 py-2 text-right font-mono">{{ row.funds_cr|floatformat:0|intcomma }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="grid md:grid-cols-2 gap-6">
+    <div class="card">
+      <div class="px-4 py-3 border-b border-gray-200"><h3 class="font-semibold">Sector-wise IPO Activity</h3></div>
+      <div class="p-4 space-y-2">
+        {% for s in sector_wise %}
+        <div>
+          <div class="flex justify-between text-xs mb-1"><span>{{ s.sector }}</span><span>{{ s.count }} IPOs</span></div>
+          <div class="h-2 bg-gray-100 rounded"><div class="h-full bg-brand-600 rounded" style="width: {% widthratio s.count sector_wise.0.count 100 %}%"></div></div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="card">
+      <div class="px-4 py-3 border-b border-gray-200"><h3 class="font-semibold">Mainboard vs SME</h3></div>
+      <div class="p-4 space-y-3">
+        {% for t in type_wise %}
+        <div>
+          <div class="flex justify-between text-sm mb-1"><span class="font-medium {% if t.ipo_type == 'sme' %}text-purple-600{% else %}text-blue-600{% endif %}">{{ t.ipo_type|title }}</span><span>{{ t.count }} IPOs</span></div>
+          <div class="h-3 bg-gray-100 rounded"><div class="h-full {% if t.ipo_type == 'sme' %}bg-purple-600{% else %}bg-blue-600{% endif %} rounded" style="width: {% widthratio t.count type_wise.0.count 100 %}%"></div></div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

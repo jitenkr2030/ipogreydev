@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Data Ops Dashboard — {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="bg-gradient-to-br from-blue-700 to-blue-900 text-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <h1 class="text-3xl font-bold">Data Operations Dashboard</h1>
+    <p class="text-blue-100 mt-1">Sources, collection jobs, validation queue &amp; data provenance.</p>
+  </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+    <div class="stat"><div class="text-xs text-ink-500 mb-1">Sources</div><div class="text-2xl font-bold">{{ stats.sources }}</div></div>
+    <div class="stat"><div class="text-xs text-ink-500 mb-1">Active Sources</div><div class="text-2xl font-bold text-brand-600">{{ stats.active_sources }}</div></div>
+    <div class="stat"><div class="text-xs text-ink-500 mb-1">Pending Validations</div><div class="text-2xl font-bold text-red-600">{{ stats.pending }}</div></div>
+    <div class="stat"><div class="text-xs text-ink-500 mb-1">Approved Today</div><div class="text-2xl font-bold">{{ stats.approved_today }}</div></div>
+  </div>
+
+  <!-- Validation queue -->
+  <div class="card">
+    <div class="px-4 py-3 border-b border-gray-200"><h3 class="font-semibold">Validation Queue</h3></div>
+    <div class="divide-y divide-gray-100">
+      {% for v in pending %}
+      <div class="px-4 py-3 flex items-center justify-between">
+        <div class="flex-1">
+          <div class="text-sm font-medium">{{ v.data_type }} #{{ v.target_id }} — {{ v.field_name }}</div>
+          <div class="text-xs text-ink-500">Issue: {{ v.issue|default:"—" }}</div>
+          <div class="text-xs text-ink-400 mt-1">Proposed: <code>{{ v.proposed_value|slice:":60" }}</code> · Source: {{ v.source }}</div>
+        </div>
+        <form method="post" action="/data/validation/{{ v.id }}/" class="flex gap-2">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="approve">
+          <button class="btn btn-primary text-xs py-1">Approve</button>
+        </form>
+        <form method="post" action="/data/validation/{{ v.id }}/" class="flex gap-2">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="reject">
+          <button class="btn btn-danger text-xs py-1">Reject</button>
+        </form>
+      </div>
+      {% empty %}
+      <div class="px-4 py-12 text-center text-sm text-ink-400">No pending validations.</div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Sources -->
+  <div class="card">
+    <div class="px-4 py-3 border-b border-gray-200"><h3 class="font-semibold">Data Sources</h3></div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="bg-gray-50 text-xs text-ink-500 uppercase">
+          <tr>
+            <th class="px-4 py-2 text-left">Source</th>
+            <th class="px-4 py-2 text-left">Category</th>
+            <th class="px-4 py-2 text-right">Reliability</th>
+            <th class="px-4 py-2 text-left">Licensed</th>
+            <th class="px-4 py-2 text-left">Last Collected</th>
+            <th class="px-4 py-2 text-left">Status</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+          {% for s in sources %}
+          <tr class="table-row">
+            <td class="px-4 py-2 font-medium">{{ s.name }}</td>
+            <td class="px-4 py-2 text-xs">{{ s.get_category_display }}</td>
+            <td class="px-4 py-2 text-right font-mono">{{ s.reliability_score|floatformat:2 }}</td>
+            <td class="px-4 py-2">{% if s.is_licensed %}<span class="badge badge-green">Licensed</span>{% else %}<span class="badge badge-gray">Free</span>{% endif %}</td>
+            <td class="px-4 py-2 text-xs">{{ s.last_successful_collection|timesince|default:"never" }}</td>
+            <td class="px-4 py-2">{% if s.is_active %}<span class="badge badge-green">Active</span>{% else %}<span class="badge badge-gray">Inactive</span>{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Recent collection jobs -->
+  <div class="card">
+    <div class="px-4 py-3 border-b border-gray-200 flex items-center justify-between">
+      <h3 class="font-semibold">Recent Collection Jobs</h3>
+      <a href="/data/bulk-import/" class="btn btn-outline text-xs py-1">Bulk CSV Import →</a>
+    </div>
+    <div class="divide-y divide-gray-100">
+      {% for j in jobs %}
+      <div class="px-4 py-2 flex items-center justify-between text-sm">
+        <div>
+          <div class="font-medium">{{ j.source }} — {{ j.get_data_type_display }}</div>
+          <div class="text-xs text-ink-500">{{ j.records_collected }} records · {{ j.last_run_at|timesince|default:"never" }}</div>
+        </div>
+        <span class="badge {% if j.status == 'success' %}badge-green{% elif j.status == 'failed' %}badge-red{% elif j.status == 'running' %}badge-yellow{% else %}badge-gray{% endif %}">{{ j.get_status_display }}</span>
+      </div>
+      {% empty %}
+      <div class="px-4 py-6 text-center text-sm text-ink-400">No collection jobs.</div>
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}

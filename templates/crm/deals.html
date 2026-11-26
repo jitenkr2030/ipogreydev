@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Deals — {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="bg-white border-b border-gray-200">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6"><h1 class="text-2xl font-bold">Sales Deals</h1></div>
+</div>
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+  <div class="card overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead class="bg-gray-50 text-xs text-ink-500 uppercase">
+        <tr><th class="px-4 py-2 text-left">Deal</th><th class="px-4 py-2 text-left">Lead</th><th class="px-4 py-2 text-right">Value</th><th class="px-4 py-2 text-left">Stage</th><th class="px-4 py-2 text-left">Close Date</th></tr>
+      </thead>
+      <tbody class="divide-y divide-gray-100">
+        {% for d in deals %}
+        <tr class="table-row">
+          <td class="px-4 py-2 font-medium">{{ d.name }}</td>
+          <td class="px-4 py-2 text-xs">{{ d.lead|default:"—" }}</td>
+          <td class="px-4 py-2 text-right font-mono">₹{{ d.value|floatformat:0|intcomma }}</td>
+          <td class="px-4 py-2"><span class="badge {% if d.stage == 'closed_won' %}badge-green{% elif d.stage == 'closed_lost' %}badge-red{% else %}badge-yellow{% endif %}">{{ d.get_stage_display }}</span></td>
+          <td class="px-4 py-2 text-xs">{{ d.close_date|date:"j M Y"|default:"—" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="px-4 py-12 text-center text-ink-400">No deals.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

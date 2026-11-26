@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}API Documentation — {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="bg-gradient-to-br from-ink-900 to-ink-700 text-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <h1 class="text-3xl font-bold">API Documentation</h1>
+    <p class="text-gray-300 mt-1">REST API reference — 20+ endpoints, JWT + API key auth, OpenAPI/Swagger schema.</p>
+  </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+  <div class="card p-5">
+    <h3 class="font-semibold mb-2">Authentication</h3>
+    <p class="text-sm text-ink-600 mb-3">All endpoints accept either JWT (for browser sessions) or an API key passed in the <code class="bg-gray-100 px-1 rounded">X-API-Key</code> header.</p>
+    <pre class="bg-ink-900 text-gray-100 p-3 rounded text-xs overflow-x-auto"><code>curl -H "X-API-Key: ig_live_xxxxx" \
+     https://api.ipogrey.in/api/v1/ipos/?status=open</code></pre>
+    <p class="text-xs text-ink-500 mt-2">Anonymous requests are limited to 60/hour. Authenticated requests get higher quotas based on plan.</p>
+  </div>
+
+  {% for group in endpoints %}
+  <div class="card">
+    <div class="px-4 py-3 border-b border-gray-200"><h3 class="font-semibold">{{ group.group }}</h3></div>
+    <div class="divide-y divide-gray-100">
+      {% for item in group.items %}
+      <div class="px-4 py-3 flex items-center gap-3">
+        <span class="badge {% if item.method == 'GET' %}badge-green{% elif item.method == 'POST' %}badge-blue{% elif item.method == 'DELETE' %}badge-red{% else %}badge-yellow{% endif %} font-mono">{{ item.method }}</span>
+        <code class="font-mono text-sm flex-1">{{ item.path }}</code>
+        <span class="text-xs text-ink-500">{{ item.desc }}</span>
+        {% if item.method == 'GET' %}<a href="https://api.ipogrey.in{{ item.path }}" target="_blank" class="text-xs text-brand-600 hover:underline">Try →</a>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+
+  <div class="card p-5">
+    <h3 class="font-semibold mb-2">Rate Limiting &amp; Quotas</h3>
+    <p class="text-sm text-ink-600">Each plan has daily &amp; monthly API call quotas. When exceeded, requests return HTTP 429 (Too Many Requests).</p>
+    <table class="w-full text-sm mt-3">
+      <thead class="bg-gray-50 text-xs text-ink-500 uppercase">
+        <tr><th class="px-3 py-2 text-left">Plan</th><th class="px-3 py-2 text-right">Daily</th><th class="px-3 py-2 text-right">Monthly</th></tr>
+      </thead>
+      <tbody class="divide-y divide-gray-100">
+        <tr><td class="px-3 py-2">Free</td><td class="px-3 py-2 text-right">10</td><td class="px-3 py-2 text-right">100</td></tr>
+        <tr><td class="px-3 py-2">Developer (₹999/mo)</td><td class="px-3 py-2 text-right">1,000</td><td class="px-3 py-2 text-right">30,000</td></tr>
+        <tr><td class="px-3 py-2">Startup (₹2,999/mo)</td><td class="px-3 py-2 text-right">10,000</td><td class="px-3 py-2 text-right">300,000</td></tr>
+        <tr><td class="px-3 py-2">Business (₹9,999/mo)</td><td class="px-3 py-2 text-right">100,000</td><td class="px-3 py-2 text-right">3,000,000</td></tr>
+        <tr><td class="px-3 py-2">Enterprise</td><td class="px-3 py-2 text-right">Custom</td><td class="px-3 py-2 text-right">Custom</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card p-5">
+    <h3 class="font-semibold mb-2">Pagination &amp; Response Format</h3>
+    <p class="text-sm text-ink-600">List endpoints paginate at 25 results/page. Response shape:</p>
+    <pre class="bg-ink-900 text-gray-100 p-3 rounded text-xs overflow-x-auto mt-2"><code>{
+  "count": 142,
+  "next": "https://api.ipogrey.in/api/v1/ipos/?page=2",
+  "previous": null,
+  "results": [ ... ]
+}</code></pre>
+  </div>
+
+</div>
+{% endblock %}

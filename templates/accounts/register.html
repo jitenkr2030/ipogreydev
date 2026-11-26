@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Create Account — {{ SITE_NAME }}{% endblock %}
+{% block sidebar %}{% endblock %}
+{% block footer %}{% endblock %}
+{% block content %}
+<div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-ink-900 to-ink-800 py-12 px-4">
+  <div class="max-w-md w-full">
+    <div class="text-center mb-8">
+      <a href="/" class="inline-flex items-center gap-2 text-white">
+        <span class="w-10 h-10 bg-brand-600 rounded flex items-center justify-center text-sm font-bold">IG</span>
+        <span class="text-2xl font-bold">IPO<span class="text-brand-500">Grey</span></span>
+      </a>
+      <p class="text-gray-400 mt-2 text-sm">Start with a free account — no card required</p>
+    </div>
+    <div class="bg-white rounded-lg shadow-xl p-8">
+      <form method="post">
+        {% csrf_token %}
+        <div class="grid grid-cols-2 gap-3 mb-3">
+          <div>
+            <label class="label">First name</label>
+            <input type="text" name="first_name" value="{{ first_name|default:'' }}" class="input" required>
+          </div>
+          <div>
+            <label class="label">Last name</label>
+            <input type="text" name="last_name" value="{{ last_name|default:'' }}" class="input" required>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="label">Email</label>
+          <input type="email" name="email" value="{{ email|default:'' }}" class="input" required placeholder="you@example.com">
+        </div>
+        <div class="mb-3">
+          <label class="label">Phone <span class="text-gray-400 text-xs">(optional)</span></label>
+          <input type="tel" name="phone" value="{{ phone|default:'' }}" class="input" placeholder="+91 98XXX XXXXX">
+        </div>
+        <div class="mb-3">
+          <label class="label">Account type</label>
+          <select name="role" class="input">
+            <option value="user">Investor / Individual</option>
+            <option value="developer">Developer</option>
+            <option value="enterprise_admin">Enterprise Admin</option>
+            <option value="research_analyst">Research Analyst</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="label">Password</label>
+          <input type="password" name="password" class="input" required minlength="8">
+        </div>
+        <div class="mb-6">
+          <label class="label">Confirm password</label>
+          <input type="password" name="confirm" class="input" required minlength="8">
+        </div>
+        <button type="submit" class="btn btn-primary w-full justify-center py-2.5">Create account</button>
+      </form>
+      <div class="mt-6 pt-6 border-t border-gray-200 text-center text-sm text-ink-500">
+        Already registered? <a href="/auth/login/" class="text-brand-600 hover:underline font-medium">Sign in</a>
+      </div>
+    </div>
+    <p class="text-center text-xs text-gray-500 mt-6">
+      By signing up, you agree to IPOGrey's Terms &amp; Privacy Policy.
+    </p>
+  </div>
+</div>
+{% endblock %}

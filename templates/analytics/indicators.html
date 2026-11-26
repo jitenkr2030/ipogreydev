@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Research Indicators — {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="bg-gradient-to-br from-ink-900 to-ink-700 text-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <h1 class="text-3xl font-bold">Research Indicators</h1>
+    <p class="text-gray-300 mt-1">GMP momentum, volatility, subscription momentum &amp; source confidence.</p>
+    <div class="flex items-center gap-2 mt-4 text-xs">
+      <a href="/analytics/" class="px-3 py-1 bg-white/10 rounded hover:bg-white/20">Overview</a>
+      <a href="/analytics/trends/" class="px-3 py-1 bg-white/10 rounded hover:bg-white/20">Trends</a>
+      <a href="/analytics/indicators/" class="px-3 py-1 bg-white/10 rounded">Indicators</a>
+    </div>
+  </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+  <div class="disclaimer">
+    <strong>Research only — not investment advice.</strong>
+    Indicators are computed from observed grey market &amp; subscription data. They reflect market sentiment
+    at the time of observation and do not guarantee future listing performance.
+  </div>
+
+  <div class="card overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead class="bg-gray-50 text-xs text-ink-500 uppercase">
+        <tr>
+          <th class="px-4 py-3 text-left">IPO</th>
+          <th class="px-4 py-3 text-right">Latest GMP</th>
+          <th class="px-4 py-3 text-right">Momentum</th>
+          <th class="px-4 py-3 text-right">Volatility</th>
+          <th class="px-4 py-3 text-right">Sub Momentum</th>
+          <th class="px-4 py-3 text-right">Confidence</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-100">
+        {% for ind in indicators %}
+        <tr class="table-row">
+          <td class="px-4 py-3"><a href="/ipos/{{ ind.ipo.slug }}/" class="font-medium hover:text-brand-600">{{ ind.ipo.name }}</a></td>
+          <td class="px-4 py-3 text-right font-mono font-bold {% if ind.latest_gmp > 0 %}text-brand-600{% elif ind.latest_gmp < 0 %}text-red-600{% endif %}">₹{{ ind.latest_gmp|floatformat:0 }}</td>
+          <td class="px-4 py-3 text-right font-mono {% if ind.momentum > 0 %}text-brand-600{% elif ind.momentum < 0 %}text-red-600{% endif %}">{% if ind.momentum > 0 %}+{% endif %}{{ ind.momentum|floatformat:0 }}</td>
+          <td class="px-4 py-3 text-right font-mono">{{ ind.volatility|floatformat:0 }}</td>
+          <td class="px-4 py-3 text-right font-mono">{{ ind.sub_momentum|floatformat:2 }}x</td>
+          <td class="px-4 py-3 text-right">
+            <div class="flex items-center gap-1 justify-end">
+              <div class="w-16 h-2 bg-gray-100 rounded overflow-hidden">
+                <div class="h-full bg-brand-600 rounded" style="width: {% widthratio ind.confidence|floatformat:2|slice:":3" 1 100 %}%; width: {{ ind.confidence|floatformat:2 }}%;"></div>
+              </div>
+              <span class="text-xs">{{ ind.confidence|floatformat:2 }}</span>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="px-4 py-12 text-center text-ink-400">No indicators — need GMP &amp; subscription data.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

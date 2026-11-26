@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Dashboard — {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="bg-white border-b border-gray-200">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <h1 class="text-2xl font-bold">Welcome, {{ user.display_name }}</h1>
+    <p class="text-sm text-ink-500 mt-1">Your IPO market intelligence at a glance.</p>
+  </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+  <!-- Stats -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+    <div class="stat">
+      <div class="text-xs text-ink-500 mb-1">Total IPOs</div>
+      <div class="text-2xl font-bold">{{ stats.total_ipos|intcomma }}</div>
+    </div>
+    <div class="stat">
+      <div class="text-xs text-ink-500 mb-1">SME IPOs</div>
+      <div class="text-2xl font-bold">{{ stats.sme_ipos }}</div>
+    </div>
+    <div class="stat">
+      <div class="text-xs text-ink-500 mb-1">Currently Open</div>
+      <div class="text-2xl font-bold text-brand-600">{{ stats.open }}</div>
+    </div>
+    <div class="stat">
+      <div class="text-xs text-ink-500 mb-1">Upcoming</div>
+      <div class="text-2xl font-bold text-purple-600">{{ stats.upcoming }}</div>
+    </div>
+  </div>
+
+  <!-- Two column: Open IPOs + Latest GMP -->
+  <div class="grid md:grid-cols-2 gap-6">
+    <div class="card">
+      <div class="px-4 py-3 border-b border-gray-200 flex items-center justify-between">
+        <h3 class="font-semibold">Currently Open IPOs</h3>
+        <a href="/ipos/?status=open" class="text-xs text-brand-600 hover:underline">View all →</a>
+      </div>
+      <div class="divide-y divide-gray-100">
+        {% for ipo in open_ipos %}
+        <a href="/ipos/{{ ipo.slug }}/" class="block px-4 py-3 table-row transition">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-sm font-medium">{{ ipo.name }}</div>
+              <div class="text-xs text-ink-500">{{ ipo.price_band_display }} · Lot {{ ipo.lot_size }} · Closes {{ ipo.close_date|date:"j M" }}</div>
+            </div>
+            <span class="badge badge-green">{{ ipo.get_ipo_type_display }}</span>
+          </div>
+        </a>
+        {% empty %}
+        <div class="px-4 py-6 text-sm text-ink-400 text-center">No open IPOs right now.</div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="px-4 py-3 border-b border-gray-200 flex items-center justify-between">
+        <h3 class="font-semibold">Latest GMP Movements</h3>
+        <a href="/gmp/" class="text-xs text-brand-600 hover:underline">Tracker →</a>
+      </div>
+      <div class="divide-y divide-gray-100">
+        {% for gmp in latest_gmps %}
+        <a href="/ipos/{{ gmp.ipo.slug }}/" class="block px-4 py-3 table-row transition">
+          <div class="flex items-center justify-between">
+            <div class="text-sm font-medium truncate">{{ gmp.ipo.name }}</div>
+            <div class="text-right">
+              <div class="font-mono text-sm {% if gmp.value > 0 %}text-brand-600{% else %}text-red-600{% endif %}">₹{{ gmp.value|floatformat:0 }}</div>
+              <div class="text-xs text-ink-400">{{ gmp.observed_at|timesince }} ago</div>
+            </div>
+          </div>
+        </a>
+        {% empty %}
+        <div class="px-4 py-6 text-sm text-ink-400 text-center">No GMP data yet.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Upcoming -->
+  <div class="card">
+    <div class="px-4 py-3 border-b border-gray-200 flex items-center justify-between">
+      <h3 class="font-semibold">Upcoming IPOs</h3>
+      <a href="/ipos/?status=upcoming" class="text-xs text-brand-600 hover:underline">View all →</a>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="bg-gray-50 text-xs text-ink-500 uppercase">
+          <tr>
+            <th class="px-4 py-2 text-left">IPO</th>
+            <th class="px-4 py-2 text-left">Type</th>
+            <th class="px-4 py-2 text-left">Price Band</th>
+            <th class="px-4 py-2 text-left">Lot</th>
+            <th class="px-4 py-2 text-left">Opens</th>
+            <th class="px-4 py-2 text-left">Closes</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+          {% for ipo in upcoming %}
+          <tr class="table-row">
+            <td class="px-4 py-2"><a href="/ipos/{{ ipo.slug }}/" class="font-medium hover:text-brand-600">{{ ipo.name }}</a></td>
+            <td class="px-4 py-2"><span class="badge {% if ipo.ipo_type == 'sme' %}badge-purple{% else %}badge-blue{% endif %}">{{ ipo.get_ipo_type_display }}</span></td>
+            <td class="px-4 py-2 font-mono">{{ ipo.price_band_display }}</td>
+            <td class="px-4 py-2">{{ ipo.lot_size }}</td>
+            <td class="px-4 py-2">{{ ipo.open_date|date:"j M Y" }}</td>
+            <td class="px-4 py-2">{{ ipo.close_date|date:"j M Y" }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" class="px-4 py-6 text-center text-ink-400">No upcoming IPOs.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Recently Listed + My Watchlists -->
+  <div class="grid md:grid-cols-2 gap-6">
+    <div class="card">
+      <div class="px-4 py-3 border-b border-gray-200 flex items-center justify-between">
+        <h3 class="font-semibold">Recently Listed</h3>
+        <a href="/listings/" class="text-xs text-brand-600 hover:underline">Performance →</a>
+      </div>
+      <div class="divide-y divide-gray-100">
+        {% for ipo in listed_recent %}
+        <a href="/ipos/{{ ipo.slug }}/" class="block px-4 py-3 table-row transition">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-sm font-medium">{{ ipo.name }}</div>
+              <div class="text-xs text-ink-500">Listed {{ ipo.listing_date|date:"j M Y" }} · Issue ₹{{ ipo.price_band_high|floatformat:0 }}</div>
+            </div>
+            <div class="text-right">
+              {% with gain=ipo.listing_gain_pct %}
+              {% if gain is not None %}
+                <div class="font-mono text-sm {% if gain > 0 %}text-brand-600{% elif gain < 0 %}text-red-600{% else %}text-ink-600{% endif %}">
+                  {{ gain|floatformat:2 }}%
+                </div>
+              {% endif %}
+              {% endwith %}
+              <div class="text-xs text-ink-400">₹{{ ipo.listing_price|floatformat:0 }}</div>
+            </div>
+          </div>
+        </a>
+        {% empty %}
+        <div class="px-4 py-6 text-sm text-ink-400 text-center">No recent listings.</div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="px-4 py-3 border-b border-gray-200 flex items-center justify-between">
+        <h3 class="font-semibold">My Watchlists</h3>
+        <a href="/watchlist/" class="text-xs text-brand-600 hover:underline">Manage →</a>
+      </div>
+      <div class="divide-y divide-gray-100">
+        {% for wl in my_watchlists %}
+        <div class="px-4 py-3">
+          <div class="flex items-center justify-between mb-2">
+            <div class="text-sm font-medium">{{ wl.name }}</div>
+            <span class="text-xs text-ink-500">{{ wl.items.count }} IPOs</span>
+          </div>
+          <div class="text-xs text-ink-500">
+            {% for item in wl.items.all|slice:":3" %}
+              <a href="/ipos/{{ item.ipo.slug }}/" class="hover:text-brand-600">{{ item.ipo.name }}</a>{% if not forloop.last %} · {% endif %}
+            {% empty %}
+              No items yet
+            {% endfor %}
+          </div>
+        </div>
+        {% empty %}
+        <div class="px-4 py-6 text-sm text-ink-400 text-center">
+          <p>You don't have any watchlists yet.</p>
+          <a href="/watchlist/" class="btn btn-outline text-xs mt-3">Create one →</a>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

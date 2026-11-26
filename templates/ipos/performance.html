@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Listing Performance Analytics — {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="bg-white border-b border-gray-200">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <h1 class="text-2xl font-bold">Listing Performance Analytics</h1>
+    <p class="text-sm text-ink-500 mt-1">GMP accuracy, sector-wise performance, best &amp; worst IPOs.</p>
+  </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+  <!-- Avg stats -->
+  <div class="grid md:grid-cols-4 gap-4">
+    <div class="stat">
+      <div class="text-xs text-ink-500 mb-1">Mainboard Avg Listing Price</div>
+      <div class="text-xl font-bold">₹{{ mainboard_avg_gain|floatformat:0 }}</div>
+      <div class="text-xs text-ink-400">{{ mainboard_count }} IPOs</div>
+    </div>
+    <div class="stat">
+      <div class="text-xs text-ink-500 mb-1">SME Avg Listing Price</div>
+      <div class="text-xl font-bold">₹{{ sme_avg_gain|floatformat:0 }}</div>
+      <div class="text-xs text-ink-400">{{ sme_count }} IPOs</div>
+    </div>
+    <div class="stat">
+      <div class="text-xs text-ink-500 mb-1">Total Listed IPOs</div>
+      <div class="text-xl font-bold">{{ mainboard_count|add:sme_count }}</div>
+    </div>
+    <div class="stat">
+      <div class="text-xs text-ink-500 mb-1">Sectors Tracked</div>
+      <div class="text-xl font-bold">{{ sector_stats|length }}</div>
+    </div>
+  </div>
+
+  <!-- Sector performance -->
+  <div class="card">
+    <div class="px-4 py-3 border-b border-gray-200"><h3 class="font-semibold">Sector-wise Listing Performance</h3></div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="bg-gray-50 text-xs text-ink-500 uppercase">
+          <tr><th class="px-4 py-2 text-left">Sector</th><th class="px-4 py-2 text-right">IPOs</th><th class="px-4 py-2 text-right">Avg Listing Gain %</th></tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+          {% for s in sector_stats %}
+          <tr class="table-row">
+            <td class="px-4 py-2 font-medium">{{ s.sector }}</td>
+            <td class="px-4 py-2 text-right">{{ s.count }}</td>
+            <td class="px-4 py-2 text-right font-mono {% if s.avg_gain > 0 %}text-brand-600{% elif s.avg_gain < 0 %}text-red-600{% endif %}">{{ s.avg_gain|floatformat:2 }}%</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- GMP vs actual listing -->
+  <div class="card">
+    <div class="px-4 py-3 border-b border-gray-200"><h3 class="font-semibold">GMP vs Actual Listing Price — Accuracy</h3></div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="bg-gray-50 text-xs text-ink-500 uppercase">
+          <tr>
+            <th class="px-4 py-2 text-left">IPO</th>
+            <th class="px-4 py-2 text-right">GMP</th>
+            <th class="px-4 py-2 text-right">Expected (Issue+GMP)</th>
+            <th class="px-4 py-2 text-right">Actual Listing</th>
+            <th class="px-4 py-2 text-right">Diff</th>
+            <th class="px-4 py-2 text-right">Actual Gain %</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+          {% for r in gmp_vs_listing %}
+          <tr class="table-row">
+            <td class="px-4 py-2"><a href="/ipos/{{ r.ipo.slug }}/" class="font-medium hover:text-brand-600">{{ r.ipo.name }}</a></td>
+            <td class="px-4 py-2 text-right font-mono">₹{{ r.gmp|floatformat:0 }}</td>
+            <td class="px-4 py-2 text-right font-mono">₹{{ r.expected|floatformat:0 }}</td>
+            <td class="px-4 py-2 text-right font-mono">₹{{ r.actual|floatformat:0 }}</td>
+            <td class="px-4 py-2 text-right font-mono {% if r.diff > 0 %}text-brand-600{% elif r.diff < 0 %}text-red-600{% endif %}">{{ r.diff|floatformat:0 }}</td>
+            <td class="px-4 py-2 text-right font-mono {% if r.actual_gain > 0 %}text-brand-600{% elif r.actual_gain < 0 %}text-red-600{% endif %}">{{ r.actual_gain|floatformat:2 }}%</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" class="px-4 py-12 text-center text-ink-400">No comparison data.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Best & worst -->
+  <div class="grid md:grid-cols-2 gap-6">
+    <div class="card">
+      <div class="px-4 py-3 border-b border-gray-200 bg-brand-50"><h3 class="font-semibold text-brand-700">Best Performing IPOs</h3></div>
+      <div class="divide-y divide-gray-100">
+        {% for r in best %}
+        <a href="/ipos/{{ r.ipo.slug }}/" class="block px-4 py-3 table-row">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-sm font-medium">{{ r.ipo.name }}</div>
+              <div class="text-xs text-ink-500">Listed {{ r.ipo.listing_date|date:"M Y" }}</div>
+            </div>
+            <span class="font-mono text-brand-600 font-bold">+{{ r.gain|floatformat:2 }}%</span>
+          </div>
+        </a>
+        {% empty %}
+        <div class="px-4 py-6 text-center text-sm text-ink-400">No data.</div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="card">
+      <div class="px-4 py-3 border-b border-gray-200 bg-red-50"><h3 class="font-semibold text-red-700">Worst Performing IPOs</h3></div>
+      <div class="divide-y divide-gray-100">
+        {% for r in worst %}
+        <a href="/ipos/{{ r.ipo.slug }}/" class="block px-4 py-3 table-row">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-sm font-medium">{{ r.ipo.name }}</div>
+              <div class="text-xs text-ink-500">Listed {{ r.ipo.listing_date|date:"M Y" }}</div>
+            </div>
+            <span class="font-mono text-red-600 font-bold">{{ r.gain|floatformat:2 }}%</span>
+          </div>
+        </a>
+        {% empty %}
+        <div class="px-4 py-6 text-center text-sm text-ink-400">No data.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

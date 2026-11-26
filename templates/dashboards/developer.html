@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Developer Dashboard — {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="bg-white border-b border-gray-200">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-bold">Developer Dashboard</h1>
+      <p class="text-sm text-ink-500 mt-1">API keys, usage, webhooks &amp; documentation.</p>
+    </div>
+    <a href="/api/docs/" class="btn btn-outline">API Docs →</a>
+  </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+  <!-- Stats -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+    <div class="stat">
+      <div class="text-xs text-ink-500 mb-1">API Keys</div>
+      <div class="text-2xl font-bold">{{ stats.total_keys }}</div>
+      <div class="text-xs text-brand-600 mt-1">{{ stats.active_keys }} active</div>
+    </div>
+    <div class="stat">
+      <div class="text-xs text-ink-500 mb-1">Calls Today</div>
+      <div class="text-2xl font-bold">{{ stats.calls_30d }}</div>
+    </div>
+    <div class="stat">
+      <div class="text-xs text-ink-500 mb-1">Webhooks</div>
+      <div class="text-2xl font-bold">{{ webhooks.count }}</div>
+    </div>
+    <div class="stat">
+      <div class="text-xs text-ink-500 mb-1">Plan</div>
+      <div class="text-2xl font-bold text-brand-600">{{ user.plan.name|default:"Free" }}</div>
+    </div>
+  </div>
+
+  <!-- API Keys -->
+  <div class="card">
+    <div class="px-4 py-3 border-b border-gray-200 flex items-center justify-between">
+      <h3 class="font-semibold">API Keys</h3>
+      <form method="post" action="/developers/keys/create/" class="flex items-end gap-2">
+        {% csrf_token %}
+        <input type="text" name="name" placeholder="Key label (e.g. Production)" class="input text-xs w-48" required>
+        <label class="text-xs flex items-center gap-1"><input type="checkbox" name="sandbox"> Sandbox</label>
+        <button class="btn btn-primary text-xs py-1.5">+ Create Key</button>
+      </form>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="bg-gray-50 text-xs text-ink-500 uppercase">
+          <tr>
+            <th class="px-4 py-2 text-left">Name</th>
+            <th class="px-4 py-2 text-left">Key</th>
+            <th class="px-4 py-2 text-left">Quota (day/mo)</th>
+            <th class="px-4 py-2 text-left">Calls (today/total)</th>
+            <th class="px-4 py-2 text-left">Last used</th>
+            <th class="px-4 py-2 text-left">Status</th>
+            <th class="px-4 py-2"></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+          {% for k in api_keys %}
+          <tr class="table-row">
+            <td class="px-4 py-2 font-medium">{{ k.name }}</td>
+            <td class="px-4 py-2"><code class="font-mono text-xs bg-gray-100 px-2 py-0.5 rounded">{{ k.masked }}</code></td>
+            <td class="px-4 py-2">{{ k.daily_quota }} / {{ k.monthly_quota }}</td>
+            <td class="px-4 py-2">{{ k.calls_today }} / {{ k.total_calls|intcomma }}</td>
+            <td class="px-4 py-2 text-xs">{{ k.last_used_at|default:"—"|date:"j M Y H:i" }}</td>
+            <td class="px-4 py-2">
+              {% if k.is_active %}
+                <span class="badge badge-green">Active</span>
+              {% else %}
+                <span class="badge badge-gray">Revoked</span>
+              {% endif %}
+              {% if k.is_sandbox %}<span class="badge badge-yellow ml-1">Sandbox</span>{% endif %}
+            </td>
+            <td class="px-4 py-2">
+              {% if k.is_active %}
+              <form method="post" action="/developers/keys/{{ k.id }}/revoke/" onsubmit="return confirm('Revoke this key?')">
+                {% csrf_token %}
+                <button class="text-xs text-red-600 hover:underline">Revoke</button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="7" class="px-4 py-6 text-center text-ink-400">No API keys yet. Create your first one above.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Quick API Reference -->
+  <div class="card">
+    <div class="px-4 py-3 border-b border-gray-200">
+      <h3 class="font-semibold">Quick API Reference</h3>
+    </div>
+    <div class="p-4 grid md:grid-cols-2 gap-3 text-sm">
+      <div><code class="text-brand-600">GET</code> <code>/api/v1/ipos/</code> — All IPOs</div>
+      <div><code class="text-brand-600">GET</code> <code>/api/v1/gmp/?latest=1</code> — Latest GMP</div>
+      <div><code class="text-brand-600">GET</code> <code>/api/v1/ipos/open/</code> — Open IPOs</div>
+      <div><code class="text-brand-600">GET</code> <code>/api/v1/kostak/</code> — Latest Kostak</div>
+      <div><code class="text-brand-600">GET</code> <code>/api/v1/ipos/{id}/</code> — IPO detail</div>
+      <div><code class="text-brand-600">GET</code> <code>/api/v1/subscription/</code> — Subscriptions</div>
+      <div><code class="text-brand-600">GET</code> <code>/api/v1/sme/</code> — SME IPOs</div>
+      <div><code class="text-brand-600">GET</code> <code>/api/v1/analytics/</code> — Market analytics</div>
+    </div>
+    <div class="px-4 pb-4">
+      <p class="text-xs text-ink-500 mb-2">Example with API key:</p>
+      <pre class="bg-ink-900 text-gray-100 p-3 rounded text-xs overflow-x-auto"><code>curl -H "X-API-Key: ig_live_xxxxx" \
+     -H "Accept: application/json" \
+     https://api.ipogrey.in/api/v1/ipos/?status=open</code></pre>
+    </div>
+  </div>
+
+  <!-- Usage Logs -->
+  <div class="card">
+    <div class="px-4 py-3 border-b border-gray-200">
+      <h3 class="font-semibold">Recent API Requests</h3>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="bg-gray-50 text-xs text-ink-500 uppercase">
+          <tr>
+            <th class="px-4 py-2 text-left">Time</th>
+            <th class="px-4 py-2 text-left">Method</th>
+            <th class="px-4 py-2 text-left">Path</th>
+            <th class="px-4 py-2 text-left">Status</th>
+            <th class="px-4 py-2 text-left">Response</th>
+            <th class="px-4 py-2 text-left">Key</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+          {% for log in usage_logs %}
+          <tr class="table-row">
+            <td class="px-4 py-2 text-xs">{{ log.created_at|date:"j M H:i:s" }}</td>
+            <td class="px-4 py-2"><code class="text-xs">{{ log.method }}</code></td>
+            <td class="px-4 py-2 font-mono text-xs truncate" style="max-width: 320px">{{ log.path }}</td>
+            <td class="px-4 py-2"><span class="badge {% if log.status_code < 300 %}badge-green{% elif log.status_code < 500 %}badge-yellow{% else %}badge-red{% endif %}">{{ log.status_code }}</span></td>
+            <td class="px-4 py-2 text-xs">{{ log.response_ms }}ms</td>
+            <td class="px-4 py-2 text-xs">{{ log.api_key.masked|default:"—" }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" class="px-4 py-6 text-center text-ink-400">No API requests yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

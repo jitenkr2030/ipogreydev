@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Enterprise Dashboard — {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="bg-white border-b border-gray-200">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <h1 class="text-2xl font-bold">Enterprise Dashboard</h1>
+    <p class="text-sm text-ink-500 mt-1">Organisation, team, white-label widgets &amp; dedicated feeds.</p>
+  </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+{% if org %}
+  <!-- Org card -->
+  <div class="card p-6">
+    <div class="flex items-start justify-between">
+      <div>
+        <div class="text-xs text-ink-500 mb-1">Organisation</div>
+        <h2 class="text-xl font-bold">{{ org.name }}</h2>
+        <p class="text-sm text-ink-500">{{ org.get_type_display }} · {{ org.city }}, {{ org.state }}</p>
+        <p class="text-xs text-ink-400 mt-2">
+          GSTIN: {{ org.gstin|default:"—" }} · Plan: {{ org.plan.name|default:"—" }} · SLA: {{ org.sla_tier }}
+        </p>
+      </div>
+      {% if org.is_whitelabel %}
+      <span class="badge badge-purple">White-label</span>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="grid md:grid-cols-2 gap-6">
+    <div class="card">
+      <div class="px-4 py-3 border-b border-gray-200">
+        <h3 class="font-semibold">Team Members ({{ members.count }})</h3>
+      </div>
+      <div class="divide-y divide-gray-100">
+        {% for m in members %}
+        <div class="px-4 py-3 flex items-center justify-between">
+          <div>
+            <div class="text-sm font-medium">{{ m.display_name }}</div>
+            <div class="text-xs text-ink-500">{{ m.email }} · {{ m.get_role_display }}</div>
+          </div>
+          {% if m.is_active %}<span class="badge badge-green">Active</span>{% else %}<span class="badge badge-gray">Inactive</span>{% endif %}
+        </div>
+        {% empty %}
+        <div class="px-4 py-6 text-center text-sm text-ink-400">No team members yet.</div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="px-4 py-3 border-b border-gray-200">
+        <h3 class="font-semibold">White-Label Widgets ({{ widgets.count }})</h3>
+      </div>
+      <div class="divide-y divide-gray-100">
+        {% for w in widgets %}
+        <div class="px-4 py-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-sm font-medium">{{ w.name }}</div>
+              <div class="text-xs text-ink-500">{{ w.get_widget_type_display }} · {{ w.width }}×{{ w.height }} · {{ w.theme }}</div>
+            </div>
+            <a href="/widgets/embed/{{ w.embed_token }}/" target="_blank" class="text-xs text-brand-600 hover:underline">Preview →</a>
+          </div>
+        </div>
+        {% empty %}
+        <div class="px-4 py-6 text-center text-sm text-ink-400">
+          No widgets yet.
+          <a href="/developers/" class="block mt-2 btn btn-outline text-xs">Create Widget →</a>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+{% else %}
+  <div class="card p-12 text-center">
+    <div class="text-ink-400 mb-4">
+      <svg class="w-16 h-16 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-4m-6 0H6m0 0H4M9 7h1m-1 4h1m4-4h1m-1 4h1"/></svg>
+    </div>
+    <h2 class="text-xl font-semibold mb-2">No organisation linked</h2>
+    <p class="text-sm text-ink-500 mb-6">Your account isn't linked to an organisation. Contact sales to set up an enterprise account.</p>
+    <a href="/crm/" class="btn btn-primary">Talk to Sales →</a>
+  </div>
+{% endif %}
+
+</div>
+{% endblock %}
